@@ -1,0 +1,8 @@
+name = "coop-universe"
+pages_build_output_dir = "site"
+compatibility_date = "2026-11-01"
+
+# 배포 시: `npx wrangler kv namespace create STATE` 로 만든 id 를 넣고 주석을 푼다.
+# [[kv_namespaces]]
+# binding = "STATE"
+# id = "<KV namespace id>"

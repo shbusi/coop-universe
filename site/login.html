@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>운영자 로그인 — coop-universe</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <form class="card login" id="f">
+    <h3>운영자 로그인</h3>
+    <p style="margin-bottom:12px">운영 관리 화면은 본인만 볼 수 있습니다.</p>
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required autofocus style="width:100%">
+    <div class="err" id="err"></div>
+    <button style="width:100%">들어가기</button>
+    <p style="margin-top:12px"><a href="/">← 공개 페이지로</a></p>
+  </form>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  err.textContent = '';
+  const res = await fetch('/api/login', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ password: document.getElementById('pw').value }),
+  });
+  if (res.ok) location.href = '/ops';
+  else err.textContent = (await res.json().catch(() => ({}))).error || '로그인에 실패했습니다.';
+});
+</script>
+</body>
+</html>

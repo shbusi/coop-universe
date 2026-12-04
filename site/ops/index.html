@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>운영 관리 — coop-universe</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">coop<span>·</span>universe</a>
+    <span><span class="private-badge">비공개 운영 화면</span>
+      <span class="muted" id="save-status"></span>
+      <button class="ghost" id="logout">로그아웃</button></span>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="dash" class="on">요약</button>
+    <button data-tab="roadmap">로드맵</button>
+    <button data-tab="logs">운영 일지</button>
+    <button data-tab="batches">부화 배치</button>
+    <button data-tab="reviews">월간 평가</button>
+  </nav>
+
+  <section data-panel="dash"><div class="grid" id="dash"></div></section>
+
+  <section data-panel="roadmap" hidden>
+    <form class="row" id="f-roadmap">
+      <select name="pillar"></select>
+      <input class="grow" name="title" placeholder="할 일 / 목표" required maxlength="200">
+      <label class="pub"><input type="checkbox" name="public" checked>공개</label>
+      <button>추가</button>
+    </form>
+    <div class="grid" id="roadmap"></div>
+  </section>
+
+  <section data-panel="logs" hidden>
+    <form class="row" id="f-logs">
+      <input type="date" name="date" required>
+      <select name="pillar"></select>
+      <input class="grow" name="text" placeholder="오늘 한 일, 관찰한 것" required maxlength="2000">
+      <label class="pub"><input type="checkbox" name="public">공개</label>
+      <button>기록</button>
+    </form>
+    <div class="card"><ul class="items" id="logs"></ul></div>
+  </section>
+
+  <section data-panel="batches" hidden>
+    <form class="row" id="f-batches">
+      <input type="date" name="setDate" required title="입란일">
+      <input class="grow" name="breed" placeholder="품종" required maxlength="80">
+      <input type="number" name="eggsSet" placeholder="입란 수" min="1" required style="width:110px">
+      <label class="pub"><input type="checkbox" name="public">공개</label>
+      <button>배치 추가</button>
+    </form>
+    <p class="muted">검란(유정란 수)과 부화 수는 목록에서 바로 입력합니다. 부화 예정일은 닭 기준 입란 후 21일로 계산합니다.</p>
+    <div class="card"><ul class="items" id="batches"></ul></div>
+  </section>
+
+  <section data-panel="reviews" hidden>
+    <form class="row" id="f-reviews">
+      <input type="month" name="month" required>
+      <span id="score-inputs" style="display:contents"></span>
+      <input class="grow" name="note" placeholder="이번 달 총평 (나만 봄)" maxlength="2000">
+      <button>평가 저장</button>
+    </form>
+    <p class="muted">축별로 1~5점. 월간 평가는 공개 페이지에 절대 나가지 않습니다.</p>
+    <div class="card"><ul class="items" id="reviews"></ul></div>
+  </section>
+
+  <footer><span>공개 표시한 항목만 공개 페이지에 나타납니다.</span><a href="/">공개 페이지 보기</a></footer>
+</div>
+<script src="/ops/ops.js" type="module"></script>
+</body>
+</html>

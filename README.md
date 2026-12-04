@@ -1,0 +1,38 @@
+# coop-universe
+
+양계(품종닭·부화) · 농사 · 유튜브 · 게임을 하나의 세계관으로 묶는 프로젝트의 **청사진 공개 페이지**와 **운영 관리·평가 화면**입니다.
+
+| 경로 | 누가 보나 | 내용 |
+| --- | --- | --- |
+| `/` | 모두 | 청사진, 로드맵, 공개로 표시한 운영 일지·부화 기록 |
+| `/ops` | 운영자만 (비밀번호) | 요약, 로드맵 관리, 운영 일지, 부화 배치, 월간 평가 |
+
+운영 화면에서 항목마다 **공개** 체크를 켜면 공개 페이지에 나타납니다. 월간 평가는 공개되지 않습니다.
+
+## 구조
+
+```
+site/        정적 페이지 (공개 페이지, 로그인, 운영 화면)
+functions/   Cloudflare Pages Functions — 접근 제어 미들웨어와 API
+lib/         인증(auth.js), 데이터 검증·공개 필터(state.js)
+```
+
+이 저장소는 공개 저장소이므로 운영 데이터는 git 에 넣지 않고 Cloudflare KV(`STATE`)에 저장합니다.
+비공개 데이터는 `/api/ops/*` 뒤에만 있고, 로그인 세션 없이는 401 을 돌려줍니다.
+
+## 로컬 실행
+
+```sh
+npx wrangler pages dev site --kv STATE --binding OPS_PASSWORD=원하는비밀번호
+```
+
+## 배포 (Cloudflare Pages)
+
+```sh
+npx wrangler kv namespace create STATE        # 출력된 id 를 wrangler.toml 에 넣고 주석 해제
+npx wrangler pages project create coop-universe --production-branch main
+npx wrangler pages secret put OPS_PASSWORD --project-name coop-universe
+npx wrangler pages deploy
+```
+
+`OPS_PASSWORD` 가 없으면 운영 화면은 열리지 않습니다. 비밀번호를 바꾸면 기존 로그인은 모두 풀립니다.
