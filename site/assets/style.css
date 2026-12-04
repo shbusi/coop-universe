@@ -305,3 +305,23 @@ table.cmp tbody tr:last-child th, table.cmp tbody tr:last-child td { font-size: 
 .cta-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .survey { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0; }
 #market { margin-bottom: 24px; }
+
+/* 화면 필지 요약 */
+.scan-mode { display: inline-flex; gap: 6px; align-items: center; color: var(--muted-fg); }
+.scan-mode select { height: 28px; }
+.scan-card { margin-bottom: 24px; border-top: 8px solid var(--game); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0; color: var(--muted-fg); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i, i.sw { display: inline-block; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--ink); flex: none; }
+i.sw { margin-right: 6px; vertical-align: -1px; }
+.scan-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 4px; margin: 8px 0; }
+.scan-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 12px 0; }
+.scan-group ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.scan-group li { display: flex; gap: 8px; border-top: 2px dashed var(--muted); padding: 2px 0; }
+.table-wrap { overflow-x: auto; margin-top: 8px; max-height: 520px; overflow-y: auto; }
+table.scan-table { font-size: 12px; }
+table.scan-table tbody tr:last-child th, table.scan-table tbody tr:last-child td { font-size: 12px; font-weight: 400; }
+table.scan-table th, table.scan-table td { white-space: nowrap; text-align: left; }
+table.scan-table thead th { position: sticky; top: 0; background: var(--card); }
+tr.scan-row { cursor: pointer; }
+tr.scan-row:hover, tr.scan-row:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: 0; }

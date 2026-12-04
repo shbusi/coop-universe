@@ -12,10 +12,11 @@ export const hasVworld = () => !!cfg.vworldKey;
 
 const asArray = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 
+let directOk = true; // 브라우저 직접 호출이 한 번 막히면 이후로는 서버 경유만 쓴다
 async function vw(path, params) {
   const q = new URLSearchParams({ format: 'json', ...params });
   let directErr;
-  if (cfg.vworldKey) {
+  if (cfg.vworldKey && directOk) {
     try {
       const u = new URL(`https://api.vworld.kr/${path}`);
       q.forEach((v, k) => u.searchParams.set(k, v));
@@ -24,7 +25,7 @@ async function vw(path, params) {
       const r = await fetch(u);
       if (r.ok) return await r.json();
       directErr = `HTTP ${r.status}`;
-    } catch (e) { directErr = e.message; }
+    } catch (e) { directErr = e.message; directOk = false; }
   }
   const r = await fetch(`/api/ops/vworld?path=${encodeURIComponent(path)}&${q}`);
   const body = await r.json().catch(() => ({}));
@@ -78,6 +79,72 @@ export async function parcelAt(lat, lng) {
   const p = f.properties || {};
   return { pnu: p.pnu, jibun: p.jibun || '', addr: p.addr || '', jiga: Number(p.jiga) || null,
     gosiYear: p.gosi_year || '', geometry: f.geometry, center: centroid(f.geometry) };
+}
+
+// 지번 문자열 끝의 지목 약칭 (예: '123-4 답', '산12임' → '답', '임')
+export const jimokOf = (jibun) => (String(jibun || '').match(/([가-힣]+)\s*$/) || [])[1] || '';
+
+// 근사 면적 (㎡): 위경도 폴리곤을 평면으로 펴서 신발끈 공식
+export function areaOf(geometry) {
+  const polys = geometry.type === 'MultiPolygon' ? geometry.coordinates : [geometry.coordinates];
+  const ring = (r) => {
+    const lat0 = (r[0][1] * Math.PI) / 180, kx = 111320 * Math.cos(lat0), ky = 110540;
+    let a = 0;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] * kx) * (r[i][1] * ky) - (r[i][0] * kx) * (r[j][1] * ky);
+    return Math.abs(a / 2);
+  };
+  return Math.round(polys.reduce((sum, poly) => sum + ring(poly[0]) - poly.slice(1).reduce((h, r) => h + ring(r), 0), 0));
+}
+
+// 화면(사각형) 안의 모든 필지 경계. 브이월드는 한 번에 최대 1000건.
+export async function parcelsInBox([x1, y1, x2, y2]) {
+  const res = await vw('req/data', { service: 'data', request: 'GetFeature', data: 'LP_PA_CBND_BUBUN', crs: 'EPSG:4326',
+    geomFilter: `BOX(${x1},${y1},${x2},${y2})`, size: 1000, page: 1 });
+  const status = res?.response?.status;
+  if (status && status !== 'OK' && status !== 'NOT_FOUND') throw new Error(res?.response?.error?.text || status);
+  const fs = res?.response?.result?.featureCollection?.features || [];
+  const total = Number(res?.response?.record?.total) || fs.length;
+  return { total, list: fs.filter((f) => f.geometry && f.properties?.pnu).map((f) => {
+    const p = f.properties;
+    return { pnu: p.pnu, jibun: p.jibun || '', addr: p.addr || '', jiga: Number(p.jiga) || null, jimok: jimokOf(p.jibun),
+      geometry: f.geometry, center: centroid(f.geometry), area: areaOf(f.geometry) };
+  }) };
+}
+
+// 토지소유정보: 소유 구분 · 거주지 · 소유권 변동 · 공유인 수 (소유자 이름은 공개되지 않음)
+const pick = (o, ...keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return null; };
+export async function possession(pnu) {
+  const res = await vw('ned/data/getPossessionAttr', { pnu, numOfRows: 10, pageNo: 1 });
+  const fs = asArray(res?.possessions?.field);
+  if (!fs.length) return null;
+  const f = fs[0];
+  const date = String(pick(f, 'ownshipChgDe', 'ownshipChgDt', 'chgDe') || '');
+  return {
+    owner: pick(f, 'posesnSeCodeNm') || '',
+    nation: pick(f, 'nationInsttSeCodeNm') || '',
+    resid: pick(f, 'resdncSeCodeNm', 'residSeCodeNm') || '',
+    cause: pick(f, 'ownshipChgCauseCodeNm', 'ownshipChgCauseNm') || '',
+    year: /^\d{4}/.test(date) ? +date.slice(0, 4) : null,
+    date,
+    coOwners: Number(pick(f, 'cnrsPsnCo', 'cnrsPsnCnt')) || null,
+    age: pick(f, 'agrdeSeCodeNm') || '',
+    jimok: pick(f, 'lndcgrCodeNm') || '',
+    area: Number(pick(f, 'lndpclAr')) || null,
+    jiga: Number(pick(f, 'pblntfPclnd')) || null,
+    rows: fs.length,
+    keys: Object.keys(f),
+  };
+}
+
+// 매도 가능성을 짐작할 만한 공개 정보 신호 (참고용)
+export function sellSignals(own, now = new Date().getFullYear()) {
+  if (!own) return [];
+  const s = [];
+  if (/관외|타시|외지/.test(own.resid)) s.push('외지 거주 소유자');
+  if (own.coOwners >= 3) s.push(`공유 ${own.coOwners}명`);
+  if (own.year && now - own.year >= 20) s.push(`${now - own.year}년째 소유 변동 없음`);
+  if (/상속/.test(own.cause)) s.push('상속으로 취득');
+  return s;
 }
 
 export async function landRegister(pnu) {

@@ -4,6 +4,7 @@ import { json } from '../../../lib/auth.js';
 const PATHS = new Set([
   'req/data', 'req/address', 'req/search',
   'ned/data/getLandUseAttr', 'ned/data/getIndvdLandPriceAttr', 'ned/data/ladfrlList',
+  'ned/data/getPossessionAttr',
 ]);
 
 export async function onRequestGet({ request, env }) {

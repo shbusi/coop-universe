@@ -32,7 +32,7 @@ const openSites = new Set(); // 펼쳐 둔 후보지 (다시 그려도 유지)
 
 // ---- 위성지도 (Leaflet)
 const ASAN = [36.79, 127.0];
-let map, pinLayer, ringLayer, measureLayer, parcelLayer, bldgLayer, trades = null, tradesLawd = '', lastParcel = null, selectedSite = null, pickFor = null, measuring = false, measurePts = [];
+let map, scanLayer, pinLayer, ringLayer, measureLayer, parcelLayer, bldgLayer, trades = null, tradesLawd = '', lastParcel = null, selectedSite = null, pickFor = null, measuring = false, measurePts = [];
 const located = () => S.sites.filter((x) => x.lat != null && x.lng != null);
 const kakaoLinks = (x) => {
   const name = (x.name || '후보지').replace(/[,/]/g, ' ');
@@ -60,6 +60,7 @@ function ensureMap() {
   if (vl) vl.cadastral.addTo(map);
   L.control.layers(bases, vl ? { '지적도 (확대 시)': vl.cadastral } : null, { position: 'topright' }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
+  scanLayer = L.layerGroup().addTo(map);
   ringLayer = L.layerGroup().addTo(map);
   pinLayer = L.layerGroup().addTo(map);
   measureLayer = L.layerGroup().addTo(map);
@@ -180,6 +181,151 @@ async function inspect(lat, lng, forSite = null) {
         : h('button', { type: 'button', class: 'accent btn', onclick: () => addFromParcel(survey, c) }, '+ 후보지로 추가'),
       h('span', { class: 'links' }, kakaoLinks({ name: parcel?.jibun || '조사 지점', lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) })))));
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ---- 화면 필지 요약: 보이는 범위의 모든 필지를 받아 지목 · 소유 · 규제 · 매도 신호로 색칠하고 표로 정리
+const SCAN_MIN_ZOOM = 16, SCAN_MAX_DETAIL = 400;
+const SKIP_JIMOK = /^(도|구|천|제|철|유|수)$/; // 도로 · 구거 · 하천 · 제방 · 철도 · 유지 · 수도용지는 상세 조회 생략
+const JIMOK_COLORS = [[/^전$/, '#feae34', '전 (밭)'], [/^답$/, '#63c74d', '답 (논)'], [/^임$/, '#2ce8f5', '임야'], [/^대$/, '#e43b44', '대지'],
+  [/^(목|축)$/, '#f6757a', '목장 · 축사'], [/^과$/, '#b55088', '과수원'], [/^(창|장|잡|주|공|학|종|사)$/, '#c0cbdc', '창고 · 공장 · 잡종지 등'],
+  [/^(도|구|천|제|철|유|수)$/, '#5a6988', '도로 · 하천 · 수로']];
+const OWNER_COLORS = [[/개인/, '#feae34', '개인'], [/법인|회사/, '#5b6ee1', '법인'], [/국유|국가/, '#e43b44', '국유지'],
+  [/시|군|도유|구유|지자체|공유지/, '#b55088', '시 · 군 · 도 소유'], [/종중|문중/, '#63c74d', '종중'], [/./, '#c0cbdc', '기타 단체']];
+const scanCache = new Map(); // pnu → { own, uses, flags, signals, err }
+let scan = null, scanToken = 0;
+
+const colorBy = (table, v) => (table.find(([re]) => re.test(v)) || [null, '#ffffff'])[1];
+function scanColor(p) {
+  const mode = $('scan-mode').value, d = scanCache.get(p.pnu);
+  if (mode === 'jimok') return colorBy(JIMOK_COLORS, p.jimok);
+  if (!d) return SKIP_JIMOK.test(p.jimok) ? '#5a6988' : '#ffffff';
+  if (mode === 'owner') return d.own?.owner ? colorBy(OWNER_COLORS, d.own.owner) : '#ffffff';
+  if (mode === 'reg') return d.uses ? (d.flags.length ? '#e43b44' : '#63c74d') : '#ffffff';
+  return d.signals.length >= 2 ? '#e43b44' : d.signals.length ? '#feae34' : '#5a6988';
+}
+const scanLegend = () => {
+  const mode = $('scan-mode').value;
+  const items = mode === 'jimok' ? JIMOK_COLORS.map(([, c, l]) => [c, l])
+    : mode === 'owner' ? OWNER_COLORS.map(([, c, l]) => [c, l])
+    : mode === 'reg' ? [['#e43b44', '입지 걸림돌 있음'], ['#63c74d', '걸림돌 없음']]
+    : [['#e43b44', '신호 2개 이상'], ['#feae34', '신호 1개'], ['#5a6988', '신호 없음']];
+  return h('div', { class: 'legend' }, [...items, ['#ffffff', '조회 전 · 정보 없음']].map(([c, l]) => h('span', {}, h('i', { style: `background:${c}` }), l)));
+};
+
+function parcelTip(p) {
+  const d = scanCache.get(p.pnu);
+  const lines = [`<b>${esc(p.jibun)}</b> · ${(p.area / PYEONG).toFixed(0)}평`];
+  if (d?.own) lines.push(`소유: ${esc([d.own.owner, d.own.resid, d.own.coOwners > 1 ? `공유 ${d.own.coOwners}명` : ''].filter(Boolean).join(' · '))}`);
+  if (d?.own?.cause || d?.own?.year) lines.push(`변동: ${esc([d.own.cause, d.own.year].filter(Boolean).join(' '))}`);
+  if (d?.flags?.length) lines.push(`<span style="color:#e43b44">✕ ${esc(d.flags.join(', '))}</span>`);
+  if (d?.signals?.length) lines.push(`신호: ${esc(d.signals.join(', '))}`);
+  if (p.jiga) lines.push(`공시지가 ㎡당 ${p.jiga.toLocaleString()}원`);
+  return lines.join('<br>');
+}
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function drawScan() {
+  if (!scan) return;
+  scanLayer.clearLayers();
+  for (const p of scan.list) {
+    const color = scanColor(p);
+    const poly = L.geoJSON(p.geometry, { style: { color, weight: 2, fillColor: color, fillOpacity: 0.42 } });
+    poly.bindTooltip(() => parcelTip(p), { sticky: true });
+    poly.on('click', (e) => { L.DomEvent.stop(e); if (pickFor || measuring) onMapClick(e); else inspect(p.center.lat, p.center.lng); });
+    poly.addTo(scanLayer);
+  }
+}
+
+async function scanView() {
+  ensureMap();
+  const box = $('scan-info'), token = ++scanToken;
+  if (!geo.hasVworld()) { box.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'warn' }, '필지 요약은 브이월드 키가 필요합니다.'))); return; }
+  if (map.getZoom() < SCAN_MIN_ZOOM) {
+    box.replaceChildren(h('div', { class: 'card scan-card' }, h('p', {}, `지도를 더 확대해 주세요 (지금 ${map.getZoom()}, ${SCAN_MIN_ZOOM} 이상). 한 화면에 필지가 너무 많으면 조회가 오래 걸립니다.`)));
+    return;
+  }
+  const b = map.getBounds();
+  box.replaceChildren(h('div', { class: 'card scan-card' }, h('p', {}, '화면 안 필지 경계를 받는 중…')));
+  let res;
+  try { res = await geo.parcelsInBox([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]); }
+  catch (e) { box.replaceChildren(h('div', { class: 'card scan-card' }, h('p', { class: 'warn' }, `필지 경계 조회 실패: ${e.message}`))); return; }
+  if (token !== scanToken) return;
+  scan = { ...res, bounds: b };
+  drawScan();
+  const todo = res.list.filter((p) => !SKIP_JIMOK.test(p.jimok) && !scanCache.has(p.pnu)).slice(0, SCAN_MAX_DETAIL);
+  scan.skipped = res.list.filter((p) => !SKIP_JIMOK.test(p.jimok)).length - Math.min(SCAN_MAX_DETAIL, res.list.filter((p) => !SKIP_JIMOK.test(p.jimok)).length);
+  let done = 0, last = 0;
+  renderScan(`소유 · 규제 정보 받는 중… 0 / ${todo.length}`);
+  const worker = async () => {
+    while (todo.length && token === scanToken) {
+      const p = todo.shift();
+      const [own, uses] = await Promise.all([
+        geo.possession(p.pnu).catch((e) => ({ err: e.message })),
+        geo.landUses(p.pnu).catch(() => null),
+      ]);
+      const o = own?.err ? null : own;
+      scanCache.set(p.pnu, { own: o, uses, flags: uses ? geo.flagsOf(uses) : [], signals: geo.sellSignals(o), err: own?.err });
+      done++;
+      if (Date.now() - last > 400) { last = Date.now(); drawScan(); renderScan(`소유 · 규제 정보 받는 중… ${done} / ${done + todo.length}`); }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  if (token !== scanToken) return;
+  drawScan();
+  renderScan();
+}
+
+function renderScan(progress = '') {
+  if (!scan) return;
+  const rows = scan.list.map((p) => ({ p, d: scanCache.get(p.pnu) }));
+  const land = rows.filter(({ p }) => !SKIP_JIMOK.test(p.jimok));
+  const sum = (arr) => arr.reduce((a, { p }) => a + p.area, 0);
+  const group = (keyFn) => {
+    const m = new Map();
+    for (const r of land) { const k = keyFn(r) || '정보 없음'; const g = m.get(k) || { n: 0, area: 0 }; g.n++; g.area += r.p.area; m.set(k, g); }
+    return [...m].sort((a, b) => b[1].area - a[1].area);
+  };
+  const groupList = (title, entries) => h('div', { class: 'scan-group' }, h('b', {}, title),
+    h('ul', {}, entries.slice(0, 8).map(([k, g]) => h('li', {}, h('span', { class: 'grow' }, k), h('span', { class: 'muted' }, `${g.n}필지 · ${Math.round(g.area / PYEONG).toLocaleString()}평`)))));
+  const flagged = land.filter(({ d }) => d?.flags.length);
+  const signaled = land.filter(({ d }) => d?.signals.length);
+  const errs = land.filter(({ d }) => d?.err);
+  const sample = land.find(({ d }) => d?.own)?.d.own;
+  const sorted = [...land].sort((a, b) => (b.d?.signals.length || 0) - (a.d?.signals.length || 0) || b.p.area - a.p.area);
+  const yearNow = new Date().getFullYear();
+  $('scan-info').replaceChildren(h('div', { class: 'card scan-card' },
+    h('h3', {}, spr('sprout'), `화면 필지 요약 — ${scan.list.length}필지`, scan.total > scan.list.length ? h('span', { class: 'muted' }, ` (전체 ${scan.total} 중)`) : null,
+      h('button', { type: 'button', class: 'ghost', style: 'margin-left:auto', 'aria-label': '닫기',
+        onclick: () => { scanToken++; scan = null; scanLayer.clearLayers(); $('scan-info').replaceChildren(); } }, '✕')),
+    progress ? h('p', {}, progress) : null,
+    scanLegend(),
+    h('div', { class: 'scan-stats' },
+      stat(`${Math.round(sum(land) / PYEONG).toLocaleString()}평`, '땅 면적 합계'),
+      stat(`${flagged.length}`, '걸림돌 있는 필지'),
+      stat(`${signaled.length}`, '매도 신호 있는 필지')),
+    h('div', { class: 'scan-groups' },
+      groupList('지목', group(({ p }) => p.jimok)),
+      groupList('소유 구분', group(({ d }) => d?.own?.owner)),
+      groupList('소유자 거주지', group(({ d }) => d?.own?.resid)),
+      groupList('토지이용 걸림돌', (() => { const m = new Map(); for (const r of flagged) for (const f of r.d.flags) { const g = m.get(f) || { n: 0, area: 0 }; g.n++; g.area += r.p.area; m.set(f, g); } return [...m]; })())),
+    scan.skipped > 0 ? h('p', { class: 'muted' }, `필지가 많아 ${scan.skipped}개는 소유 · 규제 조회를 생략했습니다. 더 확대해서 다시 요약하세요.`) : null,
+    errs.length ? h('p', { class: 'warn' }, `소유정보 조회 실패 ${errs.length}건: ${errs[0].d.err} (브이월드 인증키의 활용 API에 '토지소유정보'가 있는지 확인)`) : null,
+    sample && !sample.resid && !sample.year ? h('p', { class: 'muted' }, `소유정보 응답 항목: ${sample.keys.join(', ')}`) : null,
+    h('div', { class: 'table-wrap' }, h('table', { class: 'cmp scan-table' },
+      h('thead', {}, h('tr', {}, ['지번', '지목', '면적', '공시지가 ㎡', '소유', '소유권 변동', '걸림돌', '매도 신호'].map((t) => h('th', {}, t)))),
+      h('tbody', {}, sorted.slice(0, 300).map(({ p, d }) => h('tr', {
+        tabindex: 0, class: 'scan-row',
+        onclick: () => { map.fitBounds(L.geoJSON(p.geometry).getBounds(), { maxZoom: 18 }); inspect(p.center.lat, p.center.lng); },
+        onkeydown: (e) => { if (e.key === 'Enter') e.currentTarget.click(); } },
+        h('th', {}, p.jibun),
+        h('td', {}, h('i', { class: 'sw', style: `background:${colorBy(JIMOK_COLORS, p.jimok)}` }), p.jimok || '–'),
+        h('td', {}, `${Math.round(p.area / PYEONG).toLocaleString()}평`),
+        h('td', {}, p.jiga ? p.jiga.toLocaleString() : '–'),
+        h('td', {}, d ? [d.own?.owner, d.own?.resid, d.own?.coOwners > 1 ? `공유 ${d.own.coOwners}` : ''].filter(Boolean).join(' · ') || '–' : '…'),
+        h('td', {}, d?.own ? [d.own.cause, d.own.year ? `${d.own.year} (${yearNow - d.own.year}년 전)` : ''].filter(Boolean).join(' ') || '–' : '…'),
+        h('td', { class: d?.flags.length ? 'bad' : '' }, d ? d.flags.join(', ') || '없음' : '…'),
+        h('td', {}, d ? d.signals.join(', ') || '–' : '…')))))),
+    h('p', { class: 'muted' }, '소유자 이름은 공개 정보가 아닙니다. 매도 신호는 공개 속성으로 짐작한 참고용이며, 실제 매입 문의는 공인중개사나 농지은행을 통하세요. 행을 누르면 그 필지를 상세 조사합니다.')));
 }
 
 function applySurvey(x, survey) {
@@ -580,6 +726,8 @@ $('tabs').addEventListener('click', (e) => {
 $('map-fit').addEventListener('click', () => { ensureMap(); fitSites(); });
 $('map-measure').addEventListener('click', () => { ensureMap(); setPick(null); toggleMeasure(); });
 $('map-rings').addEventListener('change', () => drawRings());
+$('map-scan').addEventListener('click', () => scanView());
+$('scan-mode').addEventListener('change', () => { drawScan(); if (scan) renderScan(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (pickFor) setPick(null); else if (measuring) toggleMeasure(); } });
 $('logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); location.href = '/'; });
 
