@@ -132,6 +132,17 @@
 
   <section data-panel="breeds" hidden>
     <div class="card" id="breed-table"></div>
+    <h3 class="sub-head"><img class="spr" src="/assets/px/coop.svg" alt="">동호회 · 시세 조사처</h3>
+    <form class="row" id="f-links">
+      <input name="title" placeholder="이름 (예: 닭 오리 동호회)" required maxlength="80" style="width:200px" aria-label="이름">
+      <input class="grow" name="url" type="url" placeholder="https://…" required maxlength="300" pattern="https://.*" aria-label="주소 (https)">
+      <select name="kind" aria-label="종류"><option value="community">동호회</option><option value="market">분양 · 장터</option><option value="info">정보</option></select>
+      <input name="note" placeholder="메모" maxlength="200" style="width:160px" aria-label="메모">
+      <label class="pub"><input type="checkbox" name="public">공개</label>
+      <button>추가</button>
+    </form>
+    <p class="hint">[시세 기록]을 누르면 아래 시세 기록의 출처 칸에 그 이름이 들어갑니다. 공개를 켠 곳만 공개 페이지에 '함께 보는 커뮤니티'로 나갑니다.</p>
+    <div class="card flush"><ul class="items" id="links"></ul></div>
     <h3 class="sub-head"><img class="spr" src="/assets/px/egg.svg" alt="">시세 기록</h3>
     <form class="row" id="f-prices">
       <input type="date" name="date" aria-label="거래일" required title="거래일">

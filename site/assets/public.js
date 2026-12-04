@@ -29,7 +29,16 @@ try {
     $('logs-wrap').hidden = false;
   }
 
-  $('live').hidden = !data.roadmap.length && !data.batches.length && !data.logs.length;
+  const KIND = { community: '동호회', market: '분양 · 장터', info: '정보' };
+  if (data.links?.length) {
+    $('links').append(...data.links.map((l) => h('li', {},
+      h('span', { class: 'chip' }, KIND[l.kind] || '링크'),
+      h('span', { class: 'grow' }, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer nofollow' }, l.title),
+        l.note ? h('div', { class: 'muted' }, l.note) : null))));
+    $('links-wrap').hidden = false;
+  }
+
+  $('live').hidden = !data.roadmap.length && !data.batches.length && !data.logs.length && !data.links?.length;
 } catch {
   // API 가 없으면(정적 미리보기 등) 청사진 본문만 보여준다.
 }

@@ -778,6 +778,38 @@ function renderBreeds() {
   if (!S.videos.length) $('videos').append(empty('아직 영상 기록이 없습니다.'));
 }
 
+// ---- 동호회 · 시세 조사처 (검색으로 실제 글이 확인된 곳만 기본값으로 둔다)
+const LINK_KIND = { community: '동호회', market: '분양 · 장터', info: '정보' };
+const DEFAULT_LINKS = [
+  ['닭을 좋아하는 사람들의 모임 (다음 카페)', 'https://cafe.daum.net/cock', 'community', '관상닭 품종 분양 글'],
+  ['귀농사모 · 닭 오리 동호회 (다음 카페)', 'https://m.cafe.daum.net/refarm/RIRQ', 'community', '청계 · 실키 종란, 병아리 분양'],
+  ['귀농사모 · 가축분양방 (다음 카페)', 'https://m.cafe.daum.net/refarm/6Ezu', 'market', '토종닭 · 청계 병아리 분양'],
+  ['제주도 닭카페 (다음 카페)', 'https://cafe.daum.net/jeju-2888', 'community', '부화기 만들기 · 병아리 키우기'],
+  ['단양관상조류원 (다음 카페)', 'https://cafe.daum.net/0114865038', 'info', '관상조 · 볏 품종 이야기'],
+  ['생명의낙원 농장 (다음 카페)', 'https://cafe.daum.net/hahmaj', 'info', '닭 · 병아리 사육 경험담'],
+  ['당근 모임 · 관상닭', 'https://www.daangn.com/kr/group/%EA%B4%80%EC%83%81%EB%8B%AD-m21427y694iu/', 'market', '지역 직거래 시세'],
+  ['당근 모임 · 관상닭 청계닭', 'https://www.daangn.com/kr/group/%EA%B4%80%EC%83%81%EB%8B%AD-%EC%B2%AD%EA%B3%84%EB%8B%AD-exgqha6hwp9e/', 'market', '지역 직거래 시세'],
+  ['당근 모임 · 부화방', 'https://www.daangn.com/kr/group/%EB%B6%80%ED%99%94%EB%B0%A9-d2vv8qixz1gf/', 'community', '부화 · 병아리 거래'],
+];
+
+function renderLinks() {
+  const ul = $('links');
+  ul.replaceChildren(...S.links.map((l) => h('li', {},
+    h('span', { class: 'chip' }, LINK_KIND[l.kind]),
+    h('span', { class: 'grow' }, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.title),
+      l.note ? h('div', { class: 'muted' }, l.note) : null),
+    h('button', { type: 'button', class: 'outline btn sm', onclick: () => {
+      const f = $('f-prices'); f.source.value = l.title.replace(/\s*\(.*\)$/, '').slice(0, 40); f.breed.focus();
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } }, '시세 기록'),
+    pubToggle(l), del('links', l))));
+  const missing = DEFAULT_LINKS.filter(([, url]) => !S.links.some((l) => l.url === url));
+  if (missing.length) ul.append(h('li', { class: 'empty' }, h('button', { type: 'button', class: 'btn sm', onclick: () => {
+    S.links.push(...missing.map(([title, url, kind, note]) => ({ id: newId(), title, url, kind, note, public: false })));
+    save();
+  } }, `확인된 동호회 ${missing.length}곳 추가`)));
+}
+
 // 그 달에 올린 영상의 품종별 조회수
 function monthBreedViews(month) {
   const m = new Map();
@@ -788,14 +820,14 @@ function monthBreedViews(month) {
   return [...m].sort((a, b) => b[1].views - a[1].views);
 }
 
-function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderBirds(); renderBreeds(); renderReviews(); }
+function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderBirds(); renderBreeds(); renderLinks(); renderReviews(); }
 
 function onSubmit(formId, build) {
   $(formId).addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
     build(Object.fromEntries(new FormData(f)), f);
-    for (const el of f.querySelectorAll('input[type=text], input:not([type]), input[type=number]')) el.value = '';
+    for (const el of f.querySelectorAll('input[type=text], input:not([type]), input[type=number], input[type=url]')) el.value = '';
     save();
   });
 }
@@ -819,6 +851,7 @@ $('bird-batch').addEventListener('change', (e) => {
   f.breed.value = b.breed;
   if (b.setDate) f.hatchDate.value = addDays(b.setDate, 21);
 });
+onSubmit('f-links', (d) => S.links.push({ id: newId(), title: d.title.trim(), url: d.url.trim(), kind: d.kind, note: d.note.trim(), public: !!d.public }));
 onSubmit('f-reviews', (d) => {
   S.reviews = S.reviews.filter((r) => r.month !== d.month); // 같은 달은 덮어쓴다
   S.reviews.push({ id: newId(), month: d.month, note: d.note,
