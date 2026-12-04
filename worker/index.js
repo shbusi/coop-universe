@@ -25,14 +25,14 @@ const TYPES = {
   svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', json: 'application/json',
 };
 
-function asset(pathname, method) {
-  let p = pathname;
+function asset(url, method) {
+  let p = url.pathname;
   if (p.endsWith('/')) p += 'index.html';
   let file = ASSETS[p] ?? ASSETS[p + '.html'] ?? ASSETS[p + '/index.html'];
   if (file === undefined) return null;
   if (ASSETS[p + '/index.html'] !== undefined && ASSETS[p] === undefined && ASSETS[p + '.html'] === undefined) {
     // /ops → /ops/ (상대 경로 모듈이 올바르게 로드되도록)
-    return Response.redirect(new URL(p + '/', 'https://x').pathname, 308);
+    return Response.redirect(new URL(p + '/', url).href, 308);
   }
   const name = ASSETS[p] !== undefined ? p : ASSETS[p + '.html'] !== undefined ? p + '.html' : p + '/index.html';
   const ext = name.split('.').pop();
@@ -61,9 +61,9 @@ async function dispatch(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('method not allowed', { status: 405 });
   if (url.pathname.endsWith('.html') && ASSETS[url.pathname] !== undefined) {
     const clean = url.pathname.replace(/(index)?\.html$/, '');
-    return Response.redirect(new URL(clean || '/', url), 308);
+    return Response.redirect(new URL(clean || '/', url).href, 308);
   }
-  return asset(url.pathname, request.method) || new Response('페이지를 찾을 수 없습니다', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return asset(url, request.method) || new Response('페이지를 찾을 수 없습니다', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
 
 export default {
