@@ -52,12 +52,29 @@
         <span id="measure-out" class="muted"></span>
         <label class="pub"><input type="checkbox" id="map-rings" checked>반경 200m·500m·1km</label>
       </div>
+      <form class="map-search" id="map-search">
+        <input class="grow" name="q" placeholder="지번 주소 검색 (예: 아산시 송악면 ○○리 123)" aria-label="주소 검색" maxlength="100">
+        <button>검색</button>
+      </form>
+      <ul class="items" id="search-results" hidden></ul>
       <div id="pick-banner" hidden></div>
       <div id="site-map" role="application" aria-label="후보지 위성지도"></div>
-      <p class="muted map-help">핀을 누르면 반경 링이 그려지고, 핀을 끌어 위치를 고칠 수 있습니다. 위치가 없는 후보는 <b>평가 입력 → 지도에서 위치 찍기</b>로 지정하세요.</p>
+      <p class="muted map-help">빈 곳을 누르면 그 필지를 조사합니다. 핀을 누르면 반경 링이 그려지고, 핀을 끌어 위치를 고칠 수 있습니다.</p>
+      <p class="muted map-help" id="geo-status"></p>
     </div>
+    <div id="parcel-info"></div>
     <div id="sites"></div>
     <div id="site-compare"></div>
+    <div class="card" id="market">
+      <h3><img class="spr" src="/assets/px/egg.svg" alt="">토지 실거래 시세 <span class="muted" style="font-weight:400">— 국토교통부 실거래가</span></h3>
+      <form class="row" id="f-market" style="margin:8px 4px 12px">
+        <input name="lawd" placeholder="시군구 코드 (아산시 44200)" aria-label="시군구 코드" pattern="\d{5}" required style="width:200px">
+        <select name="months" aria-label="기간"><option value="6">최근 6개월</option><option value="12" selected>최근 12개월</option><option value="24">최근 24개월</option></select>
+        <select name="jimok" aria-label="지목"><option value="">모든 지목</option></select>
+        <button>불러오기</button>
+      </form>
+      <div id="market-out" class="muted">불러오기를 누르면 읍·면·동과 지목별 평당 거래가(중간값)를 보여 줍니다. 필지 조사 결과에도 이 시세가 함께 표시됩니다.</div>
+    </div>
     <details class="card" id="site-weights"><summary><b>평가 기준과 가중치</b> <span class="muted">— 0이면 계산에서 뺍니다</span></summary><div id="weights"></div></details>
   </section>
 

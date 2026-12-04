@@ -1,3 +1,4 @@
+import * as geo from './geo.js';
 import { ICONS, PILLARS, STATUS, h, pct, hatchStats, roadmapCard, stat, empty, spr, hearts } from '/assets/common.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +32,7 @@ const openSites = new Set(); // 펼쳐 둔 후보지 (다시 그려도 유지)
 
 // ---- 위성지도 (Leaflet)
 const ASAN = [36.79, 127.0];
-let map, pinLayer, ringLayer, measureLayer, selectedSite = null, pickFor = null, measuring = false, measurePts = [];
+let map, pinLayer, ringLayer, measureLayer, parcelLayer, bldgLayer, trades = null, tradesLawd = '', lastParcel = null, selectedSite = null, pickFor = null, measuring = false, measurePts = [];
 const located = () => S.sites.filter((x) => x.lat != null && x.lng != null);
 const kakaoLinks = (x) => {
   const name = (x.name || '후보지').replace(/[,/]/g, ' ');
@@ -53,12 +54,17 @@ function ensureMap() {
     L.tileLayer(`${esri}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, maxNativeZoom: 18 }),
   ]);
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' });
-  sat.addTo(map);
-  L.control.layers({ '위성': sat, '일반 지도': osm }, null, { position: 'topright' }).addTo(map);
+  const vl = geo.vworldLayers(L);
+  const bases = vl ? { '브이월드 위성': vl.satellite, '브이월드 지도': vl.base, 'Esri 위성': sat, '일반 지도': osm } : { '위성': sat, '일반 지도': osm };
+  (vl ? vl.satellite : sat).addTo(map);
+  if (vl) vl.cadastral.addTo(map);
+  L.control.layers(bases, vl ? { '지적도 (확대 시)': vl.cadastral } : null, { position: 'topright' }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   ringLayer = L.layerGroup().addTo(map);
   pinLayer = L.layerGroup().addTo(map);
   measureLayer = L.layerGroup().addTo(map);
+  parcelLayer = L.layerGroup().addTo(map);
+  bldgLayer = L.layerGroup().addTo(map);
   // 페이지 스크롤을 가로채지 않도록, 지도를 한 번 누른 뒤에만 휠 확대
   map.on('focus click', () => map.scrollWheelZoom.enable());
   map.on('blur mouseout', () => map.scrollWheelZoom.disable());
@@ -82,7 +88,161 @@ function onMapClick(e) {
   } else if (measuring) {
     measurePts.push(e.latlng);
     drawMeasure();
+  } else {
+    inspect(e.latlng.lat, e.latlng.lng);
   }
+}
+
+// ---- 필지 조사: 지도에서 누른 곳의 필지 · 토지이용계획 · 공시지가 · 주변 건물 · 시세
+const pyeong = (m2) => (m2 ? Math.round(m2 / PYEONG) : null);
+// 주소에서 읍·면·동 / 리 이름을 뽑는다 (예: '송악면', '동화리')
+const placeTokens = (addr) => addr.split(/\s+/).filter((t) => /[읍면동리]$/.test(t) && !/[시군구도]$/.test(t));
+const umdOf = (addr) => placeTokens(addr).join(' ');
+// 리 → 읍면 → 시군구 전체 순으로 넓혀 가며, 같은 지목 거래가 3건 이상인 범위를 쓴다
+const marketFor = (addr, jimok) => {
+  if (!trades) return null;
+  const pool = trades.filter((t) => !t.share && t.perPyeong);
+  const toks = placeTokens(addr).reverse(); // 좁은 지역부터
+  const scopes = [...toks.map((tk) => [tk, pool.filter((t) => t.umd.split(/\s+/).includes(tk))]), ['시군구 전체', pool]];
+  for (const [label, rows] of scopes) {
+    const same = rows.filter((t) => t.jimok === jimok);
+    if (same.length >= 3) return { median: geo.median(same.map((t) => t.perPyeong)), n: same.length, scope: `${label} ${jimok}` };
+  }
+  return pool.length ? { median: geo.median(pool.map((t) => t.perPyeong)), n: pool.length, scope: '시군구 전체 지목' } : null;
+};
+
+async function inspect(lat, lng, forSite = null) {
+  const box = $('parcel-info');
+  box.replaceChildren(h('div', { class: 'card' }, h('p', {}, '필지를 조사하는 중…')));
+  parcelLayer.clearLayers(); bldgLayer.clearLayers();
+  let parcel = null, reg = null, uses = [], price = null, bl = null;
+  const errors = [];
+  if (geo.hasVworld()) {
+    try { parcel = await geo.parcelAt(lat, lng); } catch (e) { errors.push(`필지: ${e.message}`); }
+    if (parcel) {
+      L.geoJSON(parcel.geometry, { style: { color: '#fee761', weight: 3, fillColor: '#fee761', fillOpacity: 0.15 } }).addTo(parcelLayer);
+      [reg, uses, price] = await Promise.all([
+        geo.landRegister(parcel.pnu).catch((e) => (errors.push(`토지대장: ${e.message}`), null)),
+        geo.landUses(parcel.pnu).catch((e) => (errors.push(`토지이용계획: ${e.message}`), [])),
+        geo.landPrice(parcel.pnu).catch((e) => (errors.push(`공시지가: ${e.message}`), null)),
+      ]);
+      if (trades === null || tradesLawd !== parcel.pnu.slice(0, 5)) await loadMarket(parcel.pnu.slice(0, 5), 12, true);
+    }
+  }
+  const c = parcel?.center || { lat, lng };
+  try { bl = await geo.buildingsNear(c.lat, c.lng, 1000); } catch (e) { errors.push(`주변 건물: ${e.message}`); }
+  let nearest = null, n200 = 0, n500 = 0;
+  if (bl) {
+    const here = L.latLng(c.lat, c.lng);
+    for (const b of bl.list) {
+      if (b.lat == null || (parcel && geo.pointInGeometry(b.lat, b.lng, parcel.geometry))) continue; // 필지 안 건물은 제외
+      const d = here.distanceTo([b.lat, b.lng]);
+      if (nearest == null || d < nearest) nearest = d;
+      if (d <= 200) n200++;
+      if (d <= 500) n500++;
+      L.circleMarker([b.lat, b.lng], { radius: 3, color: d <= 200 ? '#e43b44' : d <= 500 ? '#feae34' : '#c0cbdc', weight: 1, fillOpacity: 0.9, interactive: false }).addTo(bldgLayer);
+    }
+  }
+  const flags = geo.flagsOf(uses);
+  const area = reg?.area ?? null;
+  const jimok = reg?.jimok || '';
+  const umd = umdOf(parcel?.addr || '');
+  const mk = parcel ? marketFor(parcel.addr || '', jimok) : null;
+  lastParcel = parcel && { parcel, reg, uses, flags, price, nearest, n200, n500, bldSource: bl?.source, mk, umd, jimok, area };
+  const survey = {
+    at: today(), jimok, jiga: price?.perM2 ?? parcel?.jiga ?? null, landUses: uses,
+    nearest: nearest == null ? null : Math.round(nearest), bldg200: bl ? n200 : null, bldg500: bl ? n500 : null, source: bl?.source || '',
+  };
+  const existing = forSite || (parcel && S.sites.find((x) => x.pnu === parcel.pnu));
+
+  const row = (k, v) => h('li', {}, h('span', { class: 'grow muted' }, k), h('b', { class: 'val' }, v));
+  box.replaceChildren(h('div', { class: 'card parcel-card' },
+    h('h3', {}, spr('sprout'), parcel ? (parcel.addr || parcel.jibun) : `선택한 지점 (${lat.toFixed(5)}, ${lng.toFixed(5)})`,
+      h('button', { type: 'button', class: 'ghost', style: 'margin-left:auto', 'aria-label': '닫기',
+        onclick: () => { box.replaceChildren(); parcelLayer.clearLayers(); bldgLayer.clearLayers(); } }, '✕')),
+    !geo.hasVworld() ? h('p', { class: 'warn' }, '브이월드 키가 없어 필지·토지이용계획·공시지가는 조회하지 못했습니다. 주변 건물만 OpenStreetMap 으로 계산했습니다 (농촌은 누락이 많습니다).') : null,
+    geo.hasVworld() && !parcel && !errors.length ? h('p', { class: 'warn' }, '이 지점에서 필지를 찾지 못했습니다 (도로·하천일 수 있습니다).') : null,
+    flags.length ? h('div', { class: 'checks', style: 'margin:8px 0' }, flags.map((f) => h('span', { class: 'check no', style: 'padding:0 8px' }, `✕ ${f}`))) : null,
+    h('ul', { class: 'items' },
+      parcel ? row('지번 · PNU', `${parcel.jibun} · ${parcel.pnu}`) : null,
+      reg ? row('지목 · 면적', `${jimok} · ${area ? `${area.toLocaleString()}㎡ (${pyeong(area).toLocaleString()}평)` : '–'}`) : null,
+      reg?.owner ? row('소유 구분', reg.owner) : null,
+      survey.jiga ? row(`공시지가 ${price?.year || parcel?.gosiYear || ''}`, `㎡당 ${survey.jiga.toLocaleString()}원${area ? ` · 총 ${won(Math.round((survey.jiga * area) / 10000))}` : ''}`) : null,
+      mk ? row(`실거래 시세 (${mk.scope}, ${mk.n}건)`, `평당 ${won(mk.median)}${area ? ` · 이 필지 환산 ${won(mk.median * pyeong(area))}` : ''}`) : null,
+      bl ? row(`주변 건물 (${bl.source})`, nearest == null ? '1km 안에 없음' : `가장 가까운 ${fmtDist(nearest)} · 200m 안 ${n200}동 · 500m 안 ${n500}동`) : null,
+      uses.length ? h('li', {}, h('span', { class: 'grow' }, h('span', { class: 'muted' }, '토지이용계획 (지역·지구)'),
+        h('div', { class: 'uses' }, uses.map((u) => h('span', { class: `chip${geo.flagsOf([u]).length ? ' bad' : ''}` }, u))))) : null),
+    errors.length ? h('p', { class: 'warn' }, errors.join(' / ')) : null,
+    h('p', { class: 'muted' }, '참고용 자동 조회입니다. 가축사육제한 거리는 시·군 조례 기준이라 토지이용계획에 안 나올 수 있으니 시청에 꼭 확인하세요. 건물 점은 빨강 200m · 주황 500m 이내입니다.'),
+    h('div', { class: 'cta-row' },
+      existing
+        ? h('button', { type: 'button', onclick: () => applySurvey(existing, survey) }, `'${existing.name}'에 조사 결과 반영`)
+        : h('button', { type: 'button', class: 'accent btn', onclick: () => addFromParcel(survey, c) }, '+ 후보지로 추가'),
+      h('span', { class: 'links' }, kakaoLinks({ name: parcel?.jibun || '조사 지점', lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) })))));
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function applySurvey(x, survey) {
+  x.survey = survey;
+  if (lastParcel?.parcel && !x.pnu) x.pnu = lastParcel.parcel.pnu;
+  if (lastParcel?.area && !x.area) x.area = Math.round(lastParcel.area);
+  const f = geo.flagsOf(survey.landUses);
+  if (f.includes('가축사육제한구역')) x.checks.zone = 'no';
+  if (f.some((v) => /상수원|개발제한|군사|문화재|보전산지/.test(v))) x.checks.protect = 'no';
+  if (x.scores.neighbor == null) x.scores.neighbor = geo.neighborScore(survey.nearest);
+  selectedSite = x.id;
+  save();
+}
+
+function addFromParcel(survey, c) {
+  const lp = lastParcel;
+  const x = { id: newId(), name: lp?.parcel?.jibun ? `${lp.umd} ${lp.reg?.jibun || lp.parcel.jibun}`.trim() : `조사 지점 ${S.sites.length + 1}`,
+    address: lp?.parcel?.addr || '', area: lp?.area ? Math.round(lp.area) : null,
+    price: null, note: '', status: 'candidate', lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), pnu: lp?.parcel?.pnu || '', survey: null,
+    scores: Object.fromEntries(CRITERIA.map(([k]) => [k, null])), checks: Object.fromEntries(CHECKS.map(([k]) => [k, null])) };
+  S.sites.push(x);
+  openSites.add(x.id);
+  applySurvey(x, survey);
+  $('parcel-info').replaceChildren();
+}
+
+// ---- 실거래 시세
+async function loadMarket(lawd, months, quiet = false) {
+  const out = $('market-out');
+  if (!geo.config().dataGoKr) {
+    if (!quiet) out.replaceChildren(h('p', { class: 'warn' }, '공공데이터포털 키(DATA_GO_KR_KEY)가 설정되지 않아 실거래가를 불러올 수 없습니다.'));
+    return;
+  }
+  out.replaceChildren(h('p', {}, `${lawd} 실거래가를 불러오는 중… (처음엔 몇 초 걸립니다)`));
+  try {
+    trades = await geo.landTrades(lawd, months);
+    tradesLawd = lawd;
+    document.querySelector('#f-market [name=lawd]').value = lawd;
+    renderMarket();
+  } catch (e) {
+    trades = []; tradesLawd = lawd;
+    out.replaceChildren(h('p', { class: 'warn' }, `불러오기 실패: ${e.message}`));
+  }
+}
+
+function renderMarket() {
+  if (!trades) return;
+  const sel = document.querySelector('#f-market [name=jimok]');
+  const jimoks = [...new Set(trades.map((t) => t.jimok).filter(Boolean))].sort();
+  const cur = sel.value;
+  sel.replaceChildren(h('option', { value: '' }, '모든 지목'), ...jimoks.map((j) => h('option', { value: j, selected: j === cur }, j)));
+  const rows = trades.filter((t) => !t.share && t.perPyeong && (!sel.value || t.jimok === sel.value));
+  const groups = {};
+  for (const t of rows) (groups[`${t.umd}|${t.jimok}`] ||= []).push(t.perPyeong);
+  const list = Object.entries(groups).map(([k, v]) => ({ k, n: v.length, med: geo.median(v), min: Math.min(...v), max: Math.max(...v) }))
+    .sort((a, b) => b.n - a.n).slice(0, 40);
+  $('market-out').replaceChildren(
+    h('p', { class: 'muted' }, `${tradesLawd} · 거래 ${trades.length}건 (지분 거래 제외 ${rows.length}건) · 단위: 평당`),
+    list.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'cmp' },
+      h('thead', {}, h('tr', {}, ['읍·면·동', '지목', '건수', '중간값', '최저', '최고'].map((t) => h('th', {}, t)))),
+      h('tbody', {}, list.map((g) => { const [u, j] = g.k.split('|');
+        return h('tr', {}, h('th', {}, u || '–'), h('td', {}, j || '–'), h('td', {}, g.n), h('td', { class: 'best' }, won(g.med)), h('td', {}, won(g.min)), h('td', {}, won(g.max))); }))))
+      : h('p', {}, '조건에 맞는 거래가 없습니다.'));
 }
 
 function setPick(id) {
@@ -273,6 +433,11 @@ function siteCard(x, rank) {
       h('div', { class: 'bar grow' }, h('b', { style: `width:${sc.pct ?? 0}%;--c:${fails.length ? 'var(--danger)' : 'var(--ok)'}` })),
       h('b', { class: 'score-num' }, sc.pct == null ? '–' : `${sc.pct}점`),
       h('span', { class: 'muted' }, `${sc.rated}/${CRITERIA.length} 평가`)),
+    x.survey ? h('div', { class: 'survey muted' }, '조사 ', x.survey.at, ' · ',
+      [x.survey.jimok, x.survey.nearest != null ? `가장 가까운 건물 ${fmtDist(x.survey.nearest)}` : null,
+        x.survey.bldg500 != null ? `500m 안 ${x.survey.bldg500}동` : null,
+        x.survey.jiga ? `공시지가 ㎡당 ${x.survey.jiga.toLocaleString()}원` : null].filter(Boolean).join(' · '),
+      geo.flagsOf(x.survey.landUses).map((f) => h('span', { class: 'chip bad' }, f))) : null,
     h('div', { class: 'checks' }, CHECKS.map(([k, label, hint]) => {
       const v = x.checks[k];
       return h('button', { class: `check ${v || 'unk'}`, title: `${hint}\n누를 때마다: 미확인 → 통과 → 불가`,
@@ -299,7 +464,8 @@ function siteCard(x, rank) {
         h('button', { type: 'button', class: 'outline btn sm', onclick: () => { ensureMap(); setPick(x.id); } }, '지도에서 위치 찍기'),
         x.lat != null ? h('button', { type: 'button', class: 'outline btn sm',
           onclick: () => { selectedSite = x.id; drawSiteMap(); map.setView([x.lat, x.lng], 16); $('site-map').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, '지도에서 보기') : null),
-      x.lat != null ? h('div', { class: 'links muted' }, '바로가기: ', kakaoLinks(x)) : null,
+      x.lat != null ? h('div', { class: 'links muted' }, '바로가기: ', kakaoLinks(x),
+        h('button', { type: 'button', class: 'outline btn sm', onclick: () => { ensureMap(); map.setView([x.lat, x.lng], 17); inspect(x.lat, x.lng, x); } }, '필지 조사')) : null,
       h('ul', { class: 'items' }, CRITERIA.map(([k, label, hint]) => h('li', {},
         h('span', { class: 'grow' }, h('b', {}, label), S.siteWeights[k] ? h('span', { class: 'muted' }, ` ×${S.siteWeights[k]}`) : h('span', { class: 'muted' }, ' (제외됨)'),
           h('div', { class: 'muted' }, hint)),
@@ -415,5 +581,28 @@ $('map-rings').addEventListener('change', () => drawRings());
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (pickFor) setPick(null); else if (measuring) toggleMeasure(); } });
 $('logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); location.href = '/'; });
 
+async function runSearch(q) {
+  const ul = $('search-results');
+  ul.hidden = false;
+  if (!geo.hasVworld()) { ul.replaceChildren(h('li', { class: 'empty' }, '주소 검색은 브이월드 키가 필요합니다.')); return; }
+  ul.replaceChildren(h('li', { class: 'empty' }, '검색 중…'));
+  try {
+    const res = await geo.search(q);
+    ul.replaceChildren(...(res.length ? res.map((r) => h('li', {},
+      h('span', { class: 'grow' }, r.title),
+      h('button', { type: 'button', class: 'outline btn sm', onclick: () => { ul.hidden = true; map.setView([r.lat, r.lng], 17); inspect(r.lat, r.lng); } }, '이동 · 조사')))
+      : [h('li', { class: 'empty' }, '결과가 없습니다. 지번 주소로 입력해 보세요.')]));
+  } catch (e) { ul.replaceChildren(h('li', { class: 'empty' }, `검색 실패: ${e.message}`)); }
+}
+$('map-search').addEventListener('submit', (e) => { e.preventDefault(); ensureMap(); const q = e.target.q.value.trim(); if (q) runSearch(q); });
+$('f-market').addEventListener('submit', (e) => { e.preventDefault(); loadMarket(e.target.lawd.value, +e.target.months.value); });
+document.querySelector('#f-market [name=jimok]').addEventListener('change', renderMarket);
+
+const cfg = await geo.loadConfig();
+$('geo-status').textContent = [
+  cfg.vworldKey ? '브이월드 연결됨 (위성 · 지적도 · 필지 조사)' : '브이월드 키 없음 — Esri 위성과 OpenStreetMap 건물로 동작',
+  cfg.dataGoKr ? '실거래가 연결됨' : '실거래가 키 없음',
+].join(' · ');
 S = await api('GET');
+document.querySelector('#f-market [name=lawd]').value = (S.sites.find((x) => x.pnu)?.pnu || '44200').slice(0, 5);
 render();

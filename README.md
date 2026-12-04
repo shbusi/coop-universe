@@ -18,7 +18,29 @@
 위성지도: 후보지 좌표는 지도 클릭, 핀 끌기, 또는 `위도, 경도` 붙여넣기로 저장합니다. 핀을 누르면 200m·500m·1km 반경을,
 `거리 재기`로 민가·도로까지 거리를 확인할 수 있고, 카카오맵·로드뷰·구글 위성 바로가기를 제공합니다.
 지도는 [Leaflet](https://leafletjs.com)(BSD-2, `site/assets/vendor/leaflet/`)과 Esri World Imagery 위성 타일,
-OpenStreetMap 타일을 씁니다. 지적도(필지 경계)가 필요하면 브이월드 API 키를 받아 레이어를 추가할 수 있습니다.
+OpenStreetMap 타일을 씁니다.
+
+### 공공 데이터 연동
+
+| 출처 | 쓰는 곳 | 비밀값 |
+| --- | --- | --- |
+| 브이월드 (국토교통부) | 위성·하이브리드·지적도 레이어, 지번 검색, 지도 클릭 필지 조사 (지목·면적·소유구분, 토지이용계획, 개별공시지가, 주변 건물) | `VWORLD_KEY`, `VWORLD_DOMAIN`(키에 등록한 서비스 URL) |
+| 공공데이터포털 — 국토교통부 토지 매매 실거래가 | 읍·면·동 / 지목별 평당 시세, 필지 환산가 | `DATA_GO_KR_KEY` (일반 인증키, Decoding) |
+
+- 브이월드는 해외 IP 를 막는 경우가 있어 **운영자 브라우저가 직접 호출**하고, 실패하면 `/api/ops/vworld` 로 서버를 거쳐 다시 시도합니다.
+  브이월드 키는 등록 도메인에서만 동작하는 지도용 키라 로그인한 운영 화면에만 전달됩니다.
+- 실거래가는 서버(`/api/ops/landtrade`)에서만 호출하고 월별 결과를 KV 에 7일 보관합니다.
+- 키가 없어도 동작합니다: Esri 위성 + OpenStreetMap 건물(누락 많음)로 대신하고 화면에 상태를 표시합니다.
+- 필지 조사 결과로 후보지를 추가하면 가축사육제한구역(토지이용계획)·보호구역 여부를 필수 조건에, 가장 가까운 건물 거리를 민가 점수에 자동 반영합니다.
+  **조례상 사육제한 거리는 토지이용계획에 나오지 않을 수 있으므로 시·군청 확인이 필요합니다.**
+
+```sh
+npx wrangler pages secret put VWORLD_KEY --project-name coop-universe
+npx wrangler pages secret put VWORLD_DOMAIN --project-name coop-universe   # 예: https://coop-universe.pages.dev
+npx wrangler pages secret put DATA_GO_KR_KEY --project-name coop-universe
+```
+
+로컬 실행 시에는 `.dev.vars` 파일(커밋 금지)에 같은 이름으로 넣습니다.
 
 ## 디자인
 
