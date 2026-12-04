@@ -58,7 +58,7 @@ npx wrangler pages secret put DATA_GO_KR_KEY --project-name coop-universe
 ## 디자인
 
 도트아트 테마입니다. 스프라이트는 `tools/make_sprites.py` 의 문자 그리드로 정의하고 SVG 로 생성합니다
-(`python3 tools/make_sprites.py` → `site/assets/px/`). 글꼴은 [Galmuri](https://github.com/quiple/galmuri)(SIL OFL 1.1)를
+(`python3 tools/make_sprites.py` → `site/assets/px/`). 미국 주 지도는 미국 인구조사국 경계(공공 영역)를 [us-atlas](https://github.com/topojson/us-atlas)(ISC)의 Albers USA 투영으로 쓴 것입니다 (`node tools/make_us_map.mjs` → `site/game/us-map.js`). 글꼴은 [Galmuri](https://github.com/quiple/galmuri)(SIL OFL 1.1)를
 `site/assets/fonts/` 에 함께 배포합니다. 라이트/다크(밤 농장) 테마는 기기 설정을 따릅니다.
 
 ## 구조

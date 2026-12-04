@@ -447,12 +447,17 @@ html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { 
 .surprise h3 .spr { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { .egg-wobble, .just-opened { animation: none; } }
 
-/* 주 팀 타일 지도 */
-.tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; max-width: 640px; margin: 4px auto 12px; }
-.tile { aspect-ratio: 1; border: 2px solid var(--ink); padding: 0; font: inherit; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--fg); background: var(--card); }
-.tile b { font-size: 11px; } .tile span { font-size: 10px; opacity: .8; }
-.tile.lv0 { background: repeating-linear-gradient(45deg, var(--card) 0 4px, var(--muted) 4px 8px); }
-.tile.lv1 { background: #fde3c4; } .tile.lv2 { background: #fbb877; } .tile.lv3 { background: #f77622; color: #fff; } .tile.lv4 { background: #b84a0f; color: #fff; }
-.tile.here { outline: 3px solid var(--game); outline-offset: 1px; } .tile { position: relative; } .tile.mine::after { content: '★'; position: absolute; top: 0; right: 2px; font-size: 9px; line-height: 1; }
+/* 주 팀 실측 지도 (us-atlas · 미국 인구조사국 경계) */
+.usmap-wrap { max-width: 760px; margin: 4px auto 12px; }
+.usmap { width: 100%; height: auto; display: block; }
+.usmap .st { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; cursor: pointer; fill: #fde3c4; }
+.usmap .lv0 { fill: var(--muted); } .usmap .lv1 { fill: #fde3c4; } .usmap .lv2 { fill: #fbb877; } .usmap .lv3 { fill: #f77622; } .usmap .lv4 { fill: #b84a0f; }
+.usmap .st:hover, .usmap .st:focus { stroke-width: 2.5; outline: none; }
+.usmap .here { stroke: var(--game); stroke-width: 3; }
+.usmap .mine { filter: drop-shadow(0 0 3px var(--accent)); }
+.usmap .lbl { font: 700 11px Galmuri11, monospace; text-anchor: middle; dominant-baseline: middle; fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: rgb(255 255 255 / .6); stroke-width: 2px; }
+.usmap .lbl.side { text-anchor: start; }
+.usmap .lead { stroke: var(--ink); stroke-width: .6; opacity: .5; }
+.usmap .callout { cursor: pointer; }
 #teams-info .spr { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
 @media (max-width: 520px) { .tile b { font-size: 9px; } .tile span { font-size: 8px; } }

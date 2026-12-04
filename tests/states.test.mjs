@@ -52,10 +52,14 @@ test('토너먼트: 표준 시드 · 부전승 · 진행', () => {
   assert.deepEqual([done[5][0].a, done[5][0].b].sort(), [seeds[0], seeds[1]].sort());
 });
 
-test('타일 지도는 51칸, 겹치지 않는다', async () => {
-  const { TILES, tileLevel } = await import('../site/game/states.js');
-  assert.deepEqual(Object.keys(TILES).sort(), ids.slice().sort());
-  assert.equal(new Set(Object.values(TILES).map(String)).size, 51);
+test('실측 지도: 51개 주 경로 · 색 단계', async () => {
+  const { tileLevel } = await import('../site/game/states.js');
+  const { PATHS, CENTERS, VIEWBOX } = await import('../site/game/us-map.js');
+  assert.deepEqual(Object.keys(PATHS).sort(), ids.slice().sort());
+  assert.equal(VIEWBOX, '0 0 975 610');
+  for (const id of ids) assert.match(PATHS[id], /^M[\d.,-]+L/, id);
+  for (const [id, [x, y]] of Object.entries(CENTERS)) assert.ok(x > 0 && x < 975 && y > 0 && y < 610, id);
+  assert.ok(CENTERS.TX[2] > CENTERS.RI[2] * 50); // 실측 넓이
   assert.equal(tileLevel(0, 10), 0);
   assert.equal(tileLevel(1, 1), 1);
   assert.equal(tileLevel(100, 100), 4);

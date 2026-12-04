@@ -3,7 +3,7 @@
 import { h } from './common.js';
 import { detectLang } from './i18n.js';
 import { episodes, beatText, fmt } from '/game/story.js';
-import { TILES, tileLevel } from '/game/states.js';
+import { usMap } from './usmap.js';
 
 const q = new URLSearchParams(location.search);
 const lang = detectLang();
@@ -82,12 +82,9 @@ function scene(b) {
       s.append(h('div', { class: 'sub' }, b.state), h('div', { class: 'big name' }, text(b))); break;
     case 'fact':
       s.append(h('div', { class: 'txt fact' }, text(b))); break;
-    case 'map': {
-      const max = Math.max(1, ...Object.values(b.teams));
-      s.append(h('div', { class: 'tilemap' }, Object.entries(TILES).map(([id, [x, y]], i) => h('div', {
-        class: `t lv${tileLevel(b.teams[id] || 0, max)}`, style: `grid-column:${x + 1};grid-row:${y + 1};animation-delay:${(i * 0.03).toFixed(2)}s` }, id))), tx());
+    case 'map':
+      s.append(h('div', { class: 'mapwrap' }, usMap({ teams: b.teams, counts: true, animate: true, activeOnly: true })), tx());
       break;
-    }
     case 'versus': {
       const [[a, na], [c, nc]] = b.pair;
       const side = (id, n, win) => h('div', { class: `vs-side${win ? ' win' : ''}` }, h('div', { class: 'sub' }, id), h('div', { class: 'big' }, '0'));

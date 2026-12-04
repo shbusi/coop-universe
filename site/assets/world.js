@@ -3,7 +3,9 @@ import { boot } from './header.js';
 import { t, currentLang } from './i18n.js';
 import { REGIONS, findArea } from '/game/regions.js';
 import { daylight, yearDaylight, layFactor } from '/game/sky.js';
-import { STATE_BREEDS, TILES, tileLevel } from '/game/states.js';
+import { STATE_BREEDS } from '/game/states.js';
+import { usMap } from './usmap.js';
+import { PATHS } from '/game/us-map.js';
 
 await boot('world');
 const L = window.L;
@@ -135,17 +137,14 @@ function renderTeams() {
   wrap.hidden = state.region !== 'us' || !st;
   if (wrap.hidden) return;
   const teams = st.teams || {};
-  const max = Math.max(1, ...Object.values(teams));
   const mine = getTeam();
-  $('tiles').replaceChildren(...Object.entries(TILES).map(([id, [x, y]]) => h('button', {
-    type: 'button', class: `tile lv${tileLevel(teams[id] || 0, max)}${id === state.area ? ' here' : ''}${id === mine ? ' mine' : ''}`,
-    style: `grid-column:${x + 1};grid-row:${y + 1}`, title: `${usName(id)} · ${t('states.coops', { n: teams[id] || 0 })}`,
-    onclick: () => selectArea(id) }, h('b', {}, id), h('span', {}, teams[id] || 0))));
-  const empty = Object.keys(TILES).filter((id) => !teams[id]).length;
+  const names = Object.fromEntries(REGIONS.us.areas.map((a) => [a.id, a.name]));
+  $('tiles').replaceChildren(usMap({ teams, here: state.area, mine, names, counts: true, onPick: (id) => selectArea(id) }));
+  const empty = Object.keys(PATHS).filter((id) => !teams[id]).length;
   const se = st.season;
   const dd = (d) => new Intl.DateTimeFormat(LOCALE, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
   $('teams-info').replaceChildren(
-    h('p', {}, h('b', {}, t('states.total', { n: st.total, k: Object.keys(TILES).length - empty })), ' · ', t('states.empty', { n: empty })),
+    h('p', {}, h('b', {}, t('states.total', { n: st.total, k: Object.keys(PATHS).length - empty })), ' · ', t('states.empty', { n: empty })),
     h('p', {}, spr('heart'), t('states.rivalry', { a: usName(st.rivalry[0]), b: usName(st.rivalry[1]) })),
     h('p', { class: 'muted' }, se.phase === 'pre' ? t('states.pre', { date: dd(se.starts), d: se.daysLeft })
       : se.phase === 'bracket' ? t('states.round', { r: se.round + 1, date: dd(se.roundEnds) }) : t('states.champion', { date: dd(se.until) })));

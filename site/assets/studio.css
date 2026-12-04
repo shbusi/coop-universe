@@ -49,3 +49,12 @@ body:not(.render) .frame { transform-origin: top left; }
 .vs { display: flex; align-items: center; gap: calc(var(--u) * .06); } .vs-side { text-align: center; } .vs-side .big { font-size: calc(var(--u) * .2); color: #f4f4f4; } .vs-side.win .big { color: #feae34; }
 .table { list-style: none; padding: 0; margin: 0; font-size: calc(var(--u) * .065); text-align: left; } .table li { animation: in .4s steps(4) both; margin: 16px 0; }
 .table b { color: #feae34; } .table span { color: #a7a3c4; font-size: .7em; }
+.mapwrap { width: 96%; max-width: 1500px; }
+.usmap { width: 100%; height: auto; display: block; }
+.usmap .st { stroke: #0b0a12; stroke-width: 1.2; stroke-linejoin: round; }
+.usmap .lv0 { fill: #3a4466; } .usmap .lv1 { fill: #fde3c4; } .usmap .lv2 { fill: #fbb877; } .usmap .lv3 { fill: #f77622; } .usmap .lv4 { fill: #b84a0f; }
+.usmap.anim .st { animation: fade .5s steps(4) both; }
+.usmap .lbl { font: 700 13px Galmuri11, monospace; text-anchor: middle; dominant-baseline: middle; fill: #f4f4f4; paint-order: stroke; stroke: #0b0a12; stroke-width: 3px; }
+.usmap .lbl.side { text-anchor: start; }
+.usmap .lead { stroke: #a7a3c4; stroke-width: .8; }
+@keyframes fade { from { opacity: 0; } }
