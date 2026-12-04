@@ -1,0 +1,49 @@
+# 매주 트윈 농장 에피소드(롱폼 1 + 숏폼 몇 개)를 만들어 유튜브에 올린다.
+# 설정 전에는 아무것도 하지 않는다: 저장소 변수 SITE_URL 이 없으면 건너뛰고,
+# YouTube 비밀값이 없으면 영상만 만들어 아티팩트로 남긴다. 자세한 설정은 docs/youtube.md
+name: YouTube weekly
+on:
+  schedule:
+    - cron: '17 23 * * 6'   # 토 23:17 UTC = 일 08:17 KST · 토 저녁 미국 동부
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Render only, do not upload
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: youtube-weekly
+jobs:
+  episodes:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser and ffmpeg
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Render and upload
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          VIDEO_LANG: ${{ vars.VIDEO_LANG }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          YT_MADE_FOR_KIDS: ${{ vars.YT_MADE_FOR_KIDS }}
+          YT_MAX_UPLOADS: ${{ vars.YT_MAX_UPLOADS }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node tools/youtube-weekly.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: episodes
+          path: out/videos
+          retention-days: 14
+          if-no-files-found: ignore

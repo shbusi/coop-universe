@@ -1,0 +1,439 @@
+{
+ "version": 1,
+ "farm": "coop-universe",
+ "generatedAt": "2026-12-03T03:00:00.000Z",
+ "today": "2026-12-03",
+ "stats": {
+  "birdsAlive": 11,
+  "byBreed": {
+   "Silkie": 10,
+   "Barred Rock": 1
+  },
+  "batches": 2,
+  "eggsSet": 12,
+  "hatched": 9,
+  "hatchRate": 75
+ },
+ "incubating": [
+  {
+   "batch": "bf70c755e7f39d56",
+   "breed": "Ameraucana",
+   "setDate": "2026-11-15",
+   "due": "2026-12-06",
+   "day": 18,
+   "of": 21,
+   "eggsSet": 10,
+   "fertile": 8
+  }
+ ],
+ "birds": [
+  {
+   "id": "6c820ccf860eaed6",
+   "name": "Pepper",
+   "breed": "Silkie",
+   "sex": "hen",
+   "hatchDate": "2026-06-01",
+   "ageDays": 185,
+   "stage": "adult",
+   "status": "alive",
+   "batch": null,
+   "traits": {
+    "hue": 229,
+    "pattern": "줄무늬",
+    "temper": "먹보",
+    "size": 118,
+    "rarity": "rare"
+   },
+   "fingerprint": "a2bc3cf30d0ee3d2a67c12d0249dcb45ac8aabc44de4e01e20eb81bf67aa268b",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "6c820ccf860eaed6",
+    "breed": "Silkie",
+    "sex": "hen",
+    "hatchDate": "2026-06-01",
+    "batch": null
+   }
+  },
+  {
+   "id": "cb20f7b9ed2da8d6",
+   "name": "Rocky",
+   "breed": "Barred Rock",
+   "sex": "rooster",
+   "hatchDate": "2026-05-11",
+   "ageDays": 206,
+   "stage": "adult",
+   "status": "alive",
+   "batch": null,
+   "traits": {
+    "hue": 232,
+    "pattern": "점박이",
+    "temper": "느긋함",
+    "size": 85,
+    "rarity": "common"
+   },
+   "fingerprint": "a44f3023faa7824a1f77392f1ce0f8aeda6522701a867f4f36a2d3bd79fc0252",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "cb20f7b9ed2da8d6",
+    "breed": "Barred Rock",
+    "sex": "rooster",
+    "hatchDate": "2026-05-11",
+    "batch": null
+   }
+  },
+  {
+   "id": "602258411f88b1df",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 299,
+    "pattern": "레이스",
+    "temper": "느긋함",
+    "size": 116,
+    "rarity": "common"
+   },
+   "fingerprint": "d4abc8e337506556dc812f197524119487763b09a5f71f15776b070690fc3f3a",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "602258411f88b1df",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "4f03acdf191de23b",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 229,
+    "pattern": "줄무늬",
+    "temper": "잠꾸러기",
+    "size": 113,
+    "rarity": "common"
+   },
+   "fingerprint": "a2ec26d54f0d311c24adc55effce1523d9ffea1c56e5ea0c3858880683c266eb",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "4f03acdf191de23b",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "f2c07478e8b6fe49",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 61,
+    "pattern": "레이스",
+    "temper": "수다쟁이",
+    "size": 80,
+    "rarity": "legendary"
+   },
+   "fingerprint": "2bed5502041c75f51f19412037bdf5356295711ecf0f2d344a6bd3ea872955da",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "f2c07478e8b6fe49",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "6d2d999503f82062",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 205,
+    "pattern": "줄무늬",
+    "temper": "잠꾸러기",
+    "size": 120,
+    "rarity": "common"
+   },
+   "fingerprint": "917aa6fffb5fca26e07c6225151f50779310456275211cf8237da435e071601a",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "6d2d999503f82062",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "0ddaa337ae9dc457",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 56,
+    "pattern": "레이스",
+    "temper": "호기심",
+    "size": 100,
+    "rarity": "common"
+   },
+   "fingerprint": "28b1997dc9abc755a3a46283704221b88daa848787a065bc8a297762d8738af0",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "0ddaa337ae9dc457",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "72c7762d8a887554",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 226,
+    "pattern": "줄무늬",
+    "temper": "먹보",
+    "size": 82,
+    "rarity": "common"
+   },
+   "fingerprint": "a002340d3808e3d827d8fe2dc7481894f21c00f024cf85768c6a14bdf2c4be02",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "72c7762d8a887554",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "dc3299b4be3b262d",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 318,
+    "pattern": "얼룩",
+    "temper": "대장",
+    "size": 85,
+    "rarity": "common"
+   },
+   "fingerprint": "e19aeb20b8516c14760d850c87ade34989d9d343a77fb3e89cfbf00e18ff10fc",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "dc3299b4be3b262d",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "9f0ead2c6b4d45ab",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 271,
+    "pattern": "단색",
+    "temper": "수다쟁이",
+    "size": 107,
+    "rarity": "common"
+   },
+   "fingerprint": "c0308dae929dc638781757cf0183af14d53410bcf4943385bc64065761e31b53",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "9f0ead2c6b4d45ab",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  },
+  {
+   "id": "e772f64cabf3657b",
+   "name": null,
+   "breed": "Silkie",
+   "sex": "unknown",
+   "hatchDate": "2026-11-30",
+   "ageDays": 3,
+   "stage": "chick",
+   "status": "alive",
+   "batch": "458ecaf7df5cece5",
+   "traits": {
+    "hue": 263,
+    "pattern": "그라데이션",
+    "temper": "수다쟁이",
+    "size": 109,
+    "rarity": "common"
+   },
+   "fingerprint": "ba53edb9884095b6005a4f1b12da7de7e0714ea453c9e6604be6ea3414b99ce0",
+   "birth": {
+    "v": 1,
+    "farm": "coop-universe",
+    "id": "e772f64cabf3657b",
+    "breed": "Silkie",
+    "sex": "unknown",
+    "hatchDate": "2026-11-30",
+    "batch": "458ecaf7df5cece5"
+   }
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-11-30",
+   "type": "hatch",
+   "breed": "Silkie",
+   "count": 9,
+   "batch": "458ecaf7df5cece5"
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "602258411f88b1df",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "4f03acdf191de23b",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "f2c07478e8b6fe49",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "6d2d999503f82062",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "0ddaa337ae9dc457",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "72c7762d8a887554",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "dc3299b4be3b262d",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "9f0ead2c6b4d45ab",
+   "name": null
+  },
+  {
+   "date": "2026-11-30",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "e772f64cabf3657b",
+   "name": null
+  },
+  {
+   "date": "2026-11-15",
+   "type": "set",
+   "breed": "Ameraucana",
+   "count": 10,
+   "batch": "bf70c755e7f39d56"
+  },
+  {
+   "date": "2026-11-09",
+   "type": "set",
+   "breed": "Silkie",
+   "count": 12,
+   "batch": "458ecaf7df5cece5"
+  },
+  {
+   "date": "2026-06-01",
+   "type": "born",
+   "breed": "Silkie",
+   "bird": "6c820ccf860eaed6",
+   "name": "Pepper"
+  },
+  {
+   "date": "2026-05-11",
+   "type": "born",
+   "breed": "Barred Rock",
+   "bird": "cb20f7b9ed2da8d6",
+   "name": "Rocky"
+  }
+ ]
+}

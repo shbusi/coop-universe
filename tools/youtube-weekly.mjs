@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// 매주: 트윈 데이터 → 이번 주 에피소드(롱폼 1 + 숏폼 여러 개) → 렌더 → (설정돼 있으면) 유튜브 업로드.
+// 환경 변수
+//   SITE_URL            사이트 주소 (필수)
+//   YT_CLIENT_ID · YT_CLIENT_SECRET · YT_REFRESH_TOKEN   — 셋 다 있어야 업로드. 없으면 렌더만 (dry run)
+//   YT_MADE_FOR_KIDS    true | false — 업로드하려면 반드시 정해야 한다 (아동용 여부는 채널 주인이 판단)
+//   YT_PRIVACY          private(기본) | unlisted | public
+//   YT_MAX_UPLOADS      한 번에 올릴 최대 편수 (기본 4: 하루 할당량 10,000 ÷ 업로드 1,600)
+//   VIDEO_LANG          en(기본) · es · zh · tl · vi · ko
+//   OUT_DIR             결과 폴더 (기본 out/videos)
+// 인자: --view file.json (사이트 대신 이 데이터) · --dry-run
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { episodes, videoMeta, epIdFrom } from '../site/game/story.js';
+import { renderVideo } from './render-video.mjs';
+import { accessToken, uploadedEpisodes, uploadVideo } from './youtube.mjs';
+
+const env = process.env;
+const args = process.argv.slice(2);
+const viewArg = args.includes('--view') ? args[args.indexOf('--view') + 1] : null;
+const dry = args.includes('--dry-run');
+const site = (env.SITE_URL || '').replace(/\/$/, '');
+if (!site) { console.error('SITE_URL is required'); process.exit(2); }
+const lang = env.VIDEO_LANG || 'en';
+const outDir = env.OUT_DIR || 'out/videos';
+const max = Number(env.YT_MAX_UPLOADS || 4);
+const creds = { clientId: env.YT_CLIENT_ID, clientSecret: env.YT_CLIENT_SECRET, refreshToken: env.YT_REFRESH_TOKEN };
+const canUpload = !dry && creds.clientId && creds.clientSecret && creds.refreshToken;
+let madeForKids;
+if (canUpload) {
+  if (!['true', 'false'].includes(env.YT_MADE_FOR_KIDS)) { console.error('YT_MADE_FOR_KIDS must be set to true or false before uploading'); process.exit(2); }
+  madeForKids = env.YT_MADE_FOR_KIDS === 'true';
+}
+
+const view = viewArg ? JSON.parse(fs.readFileSync(viewArg, 'utf8')) : await (await fetch(`${site}/api/twin`)).json();
+const dict = (await import(`../site/i18n/${lang}.js`)).default;
+const en = (await import('../site/i18n/en.js')).default;
+const eps = episodes(view);
+let plans = [...(eps.long ? [eps.long] : []), ...eps.shorts];
+console.log(`week ${eps.from}..${eps.to}: ${plans.length} episode(s) planned`);
+
+let token = null;
+if (canUpload) {
+  token = await accessToken(creds);
+  const done = await uploadedEpisodes(token, { epIdFrom });
+  plans = plans.filter((p) => !done.has(p.id));
+  console.log(`${plans.length} not yet on the channel`);
+}
+plans = plans.slice(0, max);
+
+fs.mkdirSync(outDir, { recursive: true });
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser = await chromium.launch();
+const report = [];
+try {
+  for (const p of plans) {
+    const file = path.join(outDir, `${p.id}.mp4`);
+    // 렌더는 사이트의 /studio 를 쓰되, 데이터는 방금 읽은 것으로 고정한다 (주중에 바뀌어도 메타와 영상이 같게)
+    await renderVideo({ base: site, ep: p.id, out: file, lang, view, browser });
+    const meta = videoMeta(p, dict, { site, lang, fallback: en });
+    fs.writeFileSync(file.replace(/\.mp4$/, '.json'), JSON.stringify(meta, null, 2));
+    let videoId = null;
+    if (canUpload) videoId = await uploadVideo(token, file, meta, { privacyStatus: env.YT_PRIVACY || 'private', madeForKids });
+    report.push({ id: p.id, fmt: p.fmt, seconds: p.duration, title: meta.title, videoId });
+    console.log(`${p.fmt.padEnd(5)} ${p.id} → ${videoId ? `https://youtu.be/${videoId}` : file}`);
+  }
+} finally {
+  await browser.close();
+}
+fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify({ from: eps.from, to: eps.to, uploaded: !!canUpload, items: report }, null, 2));
+if (!canUpload) console.log('dry run: videos rendered, nothing uploaded (YouTube secrets not set)');

@@ -430,3 +430,19 @@ html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { 
 .ybar.now i { outline: 3px solid var(--ink, #2b2231); }
 .ybar .ym { color: var(--muted-fg); }
 @media (max-width: 720px) { .world-map { height: 300px; } .ybar .yv { display: none; } }
+
+/* 궁금증 장치: 예상 · 봉인 · 숨은 유전자 */
+.guess { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.guess input { width: 64px; font: inherit; padding: 2px 6px; }
+.guess.done { color: var(--accent); }
+.locked .spr { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.guess-result { display: flex; gap: 8px; align-items: center; }
+.guess-result.exact { outline: 3px solid var(--accent); }
+.bird-card.sealed { text-align: center; }
+.egg-wobble { animation: egg-wobble 1.2s steps(2) infinite; }
+@keyframes egg-wobble { 50% { transform: rotate(-8deg); } }
+.just-opened { animation: just-opened .5s steps(5) both; }
+@keyframes just-opened { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); } }
+.surprise { margin-bottom: 12px; border-style: dashed; }
+.surprise h3 .spr { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .egg-wobble, .just-opened { animation: none; } }

@@ -163,3 +163,11 @@ export function cross(fatherG, motherG, { top = 12 } = {}) {
 }
 
 export { ORDER as LOCUS_ORDER, DEFAULT as DEFAULT_GENOTYPE };
+
+/** 부모 어느 쪽도 겉으로 보이지 않는데 새끼에게 나올 수 있는 모습 (숨은 유전자) — 성별 표시인 알 색은 뺀다 */
+export function surprises(fatherG, motherG, r = cross(fatherG, motherG)) {
+  const pM = phenotype(fatherG, 'M'), pF = phenotype(motherG, 'F');
+  return Object.keys(r.traits).filter((t) => t !== 'egg')
+    .flatMap((t) => r.traits[t].all.filter((x) => x.p > 0 && x.label !== pM[t] && x.label !== pF[t]).map((x) => ({ trait: t, label: x.label, p: x.p })))
+    .sort((a, b) => b.p - a.p);
+}

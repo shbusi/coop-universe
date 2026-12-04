@@ -1,7 +1,7 @@
 import { h, spr } from './common.js';
 import { boot } from './header.js';
 import { t, raw, pheno, describeT, currentLang } from './i18n.js';
-import { BREEDS, LOCI, LOCUS_ORDER, SWATCH, cross, phenotype, formatGenotype } from '/game/genetics.js';
+import { BREEDS, LOCI, LOCUS_ORDER, SWATCH, cross, phenotype, formatGenotype, surprises } from '/game/genetics.js';
 import { RELATIONS, relationF, consequences, BASE_HATCH } from '/game/pedigree.js';
 
 await boot('lab');
@@ -72,6 +72,11 @@ function render() {
   if (state.F.B[1] !== 'W') state.F.B = [state.F.B[0], 'W'];
   parentCard('M'); parentCard('F');
   const r = cross(state.M, state.F, { top: 12 });
+  const sp = surprises(state.M, state.F, r);
+  $('surprise').replaceChildren(h('h3', {}, spr('lock'), t('hook.surpriseTitle')),
+    ...(sp.length ? [h('p', { class: 'muted' }, t('hook.surpriseLead')), h('ul', { class: 'items' }, sp.map((x) => h('li', {},
+      x.trait === 'color' ? swatchOf(x.label) : null, h('span', { class: 'grow' }, `${t(`traits.${x.trait}`)}: ${pheno(x.trait, x.label)}`), h('b', {}, pctTxt(x.p)))))]
+      : [h('p', { class: 'muted' }, t('hook.surpriseNone'))]));
   $('notes').replaceChildren(...r.noteCodes.map((n) => h('p', { class: 'card lab-note' },
     t(`notes.${n.code}`, { M: n.M && pheno('color', n.M), F: n.F && pheno('color', n.F), p: n.p != null ? `${Math.round(n.p * 100)}%` : '' }))));
   $('combos').replaceChildren(...r.combos.map((c) => h('div', { class: 'card combo' },

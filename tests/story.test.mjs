@@ -1,0 +1,88 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { view } from './story-fixture.mjs';
+import { moments, episodes, isoWeek, videoMeta, epIdFrom, beatText, RARE_ODDS } from '../site/game/story.js';
+import { BREEDS, surprises } from '../site/game/genetics.js';
+import en from '../site/i18n/en.js';
+import ko from '../site/i18n/ko.js';
+
+const v = await view();
+
+test('ISO 주차', () => {
+  assert.equal(isoWeek('2026-12-03'), '2026-W49');
+  assert.equal(isoWeek('2027-01-01'), '2026-W53');
+  assert.equal(isoWeek('2026-01-01'), '2026-W01');
+});
+
+test('이번 주 순간: 부화 결과 · 검란 · 카운트다운', () => {
+  const mo = moments(v);
+  const hatch = mo.list.find((m) => m.kind === 'hatch');
+  assert.equal(hatch.n, 12); assert.equal(hatch.k, 9);
+  assert.equal(hatch.expected, 10); // round(12 × 0.85)
+  assert.equal(hatch.verdict, 'under');
+  assert.ok(mo.list.some((m) => m.kind === 'candle'));
+  const c = mo.list.find((m) => m.kind === 'count');
+  assert.equal(c.left, 3); // 11-15 + 21 = 12-06
+  assert.equal(mo.next.due, '2026-12-06');
+  for (const m of mo.list.filter((x) => x.kind === 'rare')) assert.equal(m.odds, RARE_ODDS[m.bird.traits.rarity]);
+});
+
+test('숏폼은 질문으로 시작해 다음 고리로 끝나고 짧다', () => {
+  const { shorts } = episodes(v);
+  assert.ok(shorts.length >= 3);
+  for (const s of shorts) {
+    assert.equal(s.fmt, 'short');
+    assert.equal(s.beats[0].scene, 'hook');
+    assert.ok(s.beats[0].dur <= 3, '첫 장면은 3초 안');
+    assert.ok(s.duration >= 10 && s.duration <= 30, `${s.id} ${s.duration}s`);
+    assert.ok(['loop', 'ask'].includes(s.beats.at(-1).scene));
+  }
+  assert.equal(new Set(shorts.map((s) => s.id)).size, shorts.length);
+});
+
+test('롱폼: 챕터 3개 이상 · 각 10초 이상 · 0:00 시작 · 다음 주 고리로 끝', () => {
+  const { long } = episodes(v);
+  assert.ok(long);
+  assert.equal(long.id, 'week-2026-W49');
+  assert.equal(long.chapters[0].start, 0);
+  assert.ok(long.chapters.length >= 3);
+  for (const c of long.chapters) assert.ok(c.dur >= 10, c.key);
+  assert.equal(long.chapters.at(-1).key, 'story.chNext');
+  assert.ok(long.duration > 60);
+});
+
+test('아무 일도 없는 주에는 롱폼을 만들지 않는다', () => {
+  const quiet = { ...v, events: [], incubating: [], birds: v.birds.map((b) => ({ ...b, hatchDate: '2025-01-01' })) };
+  const e = episodes(quiet);
+  assert.equal(e.shorts.length, 0);
+  assert.equal(e.long, null);
+});
+
+test('메타데이터: 제목 길이 · 꺾쇠 없음 · 숏츠 태그 · 챕터 · ep 꼬리표', () => {
+  const { shorts, long } = episodes(v);
+  for (const p of [...shorts, long]) {
+    const m = videoMeta(p, en, { site: 'https://example.org' });
+    assert.ok(m.title.length <= 100 && !/[<>]/.test(m.title), m.title);
+    assert.equal(epIdFrom(m.description), p.id);
+    assert.ok(!/\{\w+\}/.test(m.title + m.description), `자리표시자 남음: ${m.title}`);
+    if (p.fmt === 'short') assert.match(m.title, /#Shorts$/);
+  }
+  const lm = videoMeta(long, en, { site: 'https://example.org' });
+  assert.match(lm.description, /^0:00 This week$/m);
+  assert.match(lm.title, /^Twin Farm W49: /);
+});
+
+test('한국어 문구 · 엔진 라벨 번역', () => {
+  const s = episodes(v).shorts.find((x) => x.kind === 'hatch');
+  assert.equal(beatText(ko, s.beats[0], en), '알 12개. 21일. 몇 마리가 나올까?');
+  const b = { key: 'story.rareReveal', params: { rarity: 'rare', pattern: '점박이', temper: '대장' } };
+  assert.equal(beatText(en, b), 'Rare · Spotted · Boss');
+});
+
+test('숨은 유전자: 블루 × 블루 → 블랙 · 스플래시', () => {
+  const s = surprises(BREEDS['blue-orpington'].g, BREEDS['blue-orpington'].g);
+  const colors = s.filter((x) => x.trait === 'color');
+  assert.equal(colors.length, 2);
+  for (const c of colors) assert.ok(Math.abs(c.p - 0.25) < 1e-9);
+  assert.deepEqual(surprises(BREEDS.australorp.g, BREEDS.australorp.g), []);
+});

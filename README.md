@@ -9,6 +9,7 @@
 | `/support` | 모두 | 후원 결제 (PayPal, USD) — [미국 출시 체크리스트](docs/us-launch.md) |
 | `/terms`, `/privacy` | 모두 | 이용약관 · 개인정보 처리방침 (영어 초안, 법률 검토 전) |
 | `/world` | 모두 | 닭장 위치 고르기: 한국(브이월드 · 기상청) / 미국(OpenStreetMap · 미국 국립기상청), 낮 길이 · 날씨 · 산란 전망 |
+| `/studio` | 모두 (검색 제외) | 유튜브 영상 화면: 이번 주 에피소드 목록 · 숏폼 1080×1920 / 롱폼 1920×1080 재생 (설정: `docs/youtube.md`) |
 | `/twin` | 모두 | 디지털 트윈 농장: 공개 개체 · 부화기 진행 · 출생 증명 해시 |
 | `/lab` | 모두 | 교배 실험실: 실제 닭 유전 규칙으로 새끼의 겉모습 확률 계산, 부모 관계에 따른 근교계수와 그 대가 (엔진 `site/game/genetics.js`, `pedigree.js`) |
 | `/api/weather`, `/api/map/config` | 모두 | 지역 날씨 (KV 30분 캐시), 게임 지도용 브이월드 키 (`VWORLD_GAME_KEY`, 없으면 `VWORLD_KEY`) |
@@ -92,5 +93,5 @@ npx wrangler pages deploy
 ## 테스트
 
 ```bash
-node --test tests/*.test.mjs   # 유전 · 혈통 엔진, 다국어 사전, PayPal(가짜 응답), 카르마 원전 참고 자료(content/, 서빙 안 함)
+node --test tests/*.test.mjs   # 유전 · 혈통 엔진, 이야기 엔진 · 유튜브 클라이언트(가짜 응답), 다국어 사전, PayPal(가짜 응답), 카르마 원전 참고 자료(content/, 서빙 안 함)
 ```
