@@ -446,3 +446,13 @@ html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { 
 .surprise { margin-bottom: 12px; border-style: dashed; }
 .surprise h3 .spr { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { .egg-wobble, .just-opened { animation: none; } }
+
+/* 주 팀 타일 지도 */
+.tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; max-width: 640px; margin: 4px auto 12px; }
+.tile { aspect-ratio: 1; border: 2px solid var(--ink); padding: 0; font: inherit; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--fg); background: var(--card); }
+.tile b { font-size: 11px; } .tile span { font-size: 10px; opacity: .8; }
+.tile.lv0 { background: repeating-linear-gradient(45deg, var(--card) 0 4px, var(--muted) 4px 8px); }
+.tile.lv1 { background: #fde3c4; } .tile.lv2 { background: #fbb877; } .tile.lv3 { background: #f77622; color: #fff; } .tile.lv4 { background: #b84a0f; color: #fff; }
+.tile.here { outline: 3px solid var(--game); outline-offset: 1px; } .tile { position: relative; } .tile.mine::after { content: '★'; position: absolute; top: 0; right: 2px; font-size: 9px; line-height: 1; }
+#teams-info .spr { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+@media (max-width: 520px) { .tile b { font-size: 9px; } .tile span { font-size: 8px; } }

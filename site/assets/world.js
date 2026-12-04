@@ -3,6 +3,7 @@ import { boot } from './header.js';
 import { t, currentLang } from './i18n.js';
 import { REGIONS, findArea } from '/game/regions.js';
 import { daylight, yearDaylight, layFactor } from '/game/sky.js';
+import { STATE_BREEDS, TILES, tileLevel } from '/game/states.js';
 
 await boot('world');
 const L = window.L;
@@ -74,6 +75,10 @@ const card = (icon, label, value, sub) => h('div', { class: 'card' }, h('div', {
 async function renderHere(a) {
   $('here-title').textContent = a ? `${t('world.today')} · ${areaName(state.region, a)}` : t('world.today');
   $('breed').textContent = a?.breed ? t('world.breed', { b: a.breed }) : '';
+  const f = state.region === 'us' && a ? STATE_BREEDS[a.id] : null;
+  $('breed-fact').textContent = f ? [t(f.how === 'uncertain' ? 'states.factUncertain' : 'states.factDeveloped', { b: f.breed, s: a.name, y: f.year }),
+    f.symbol ? t('states.factSymbol', { s: a.name, sym: f.symbol }) : '', f.rare ? t('states.factRare') : ''].filter(Boolean).join(' ') : '';
+  renderTeams();
   if (!a) { $('here').replaceChildren(h('div', { class: 'card' }, h('p', {}, t('world.pickFirst')))); $('year').replaceChildren(); return; }
   const d = daylight(a.lat, a.lon, new Date());
   const dayCard = card('sun', t('world.daylight'), d.polar ? t(`world.polar.${d.polar}`) : hm(d.hours),
@@ -120,5 +125,53 @@ function renderYear(a) {
       h('span', { class: 'ym' }, month.format(new Date(Date.UTC(2026, m, 15)))));
   }));
 }
+
+// ── 주 팀: 주마다 닭장 수만 센다 (누가 어디인지는 저장하지 않음)
+let st = null;
+const getTeam = () => { try { return localStorage.getItem('coopTeam'); } catch { return null; } };
+const usName = (id) => findArea('us', id)?.name || id;
+function renderTeams() {
+  const wrap = $('teams-wrap');
+  wrap.hidden = state.region !== 'us' || !st;
+  if (wrap.hidden) return;
+  const teams = st.teams || {};
+  const max = Math.max(1, ...Object.values(teams));
+  const mine = getTeam();
+  $('tiles').replaceChildren(...Object.entries(TILES).map(([id, [x, y]]) => h('button', {
+    type: 'button', class: `tile lv${tileLevel(teams[id] || 0, max)}${id === state.area ? ' here' : ''}${id === mine ? ' mine' : ''}`,
+    style: `grid-column:${x + 1};grid-row:${y + 1}`, title: `${usName(id)} · ${t('states.coops', { n: teams[id] || 0 })}`,
+    onclick: () => selectArea(id) }, h('b', {}, id), h('span', {}, teams[id] || 0))));
+  const empty = Object.keys(TILES).filter((id) => !teams[id]).length;
+  const se = st.season;
+  const dd = (d) => new Intl.DateTimeFormat(LOCALE, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+  $('teams-info').replaceChildren(
+    h('p', {}, h('b', {}, t('states.total', { n: st.total, k: Object.keys(TILES).length - empty })), ' · ', t('states.empty', { n: empty })),
+    h('p', {}, spr('heart'), t('states.rivalry', { a: usName(st.rivalry[0]), b: usName(st.rivalry[1]) })),
+    h('p', { class: 'muted' }, se.phase === 'pre' ? t('states.pre', { date: dd(se.starts), d: se.daysLeft })
+      : se.phase === 'bracket' ? t('states.round', { r: se.round + 1, date: dd(se.roundEnds) }) : t('states.champion', { date: dd(se.until) })));
+  const a = state.area && findArea('us', state.area);
+  const btn = $('join');
+  btn.hidden = !a; $('join-hint').hidden = !!a;
+  if (a) {
+    btn.textContent = mine === a.id ? t('states.joined', { s: a.name }) : t('states.join', { s: a.name });
+    btn.disabled = mine === a.id;
+  }
+  const q = (st.standings || []).filter((x) => x.qualified);
+  $('standings').replaceChildren(q.length
+    ? h('ol', { class: 'items' }, q.slice(0, 10).map((x) => h('li', {}, h('span', { class: 'grow' }, usName(x.id)), h('span', { class: 'muted' }, t('states.coops', { n: x.coops })), ' ', h('b', {}, t('states.score', { s: x.score })))))
+    : h('p', { class: 'muted' }, t('states.standingsNone', { n: 3 })));
+}
+$('join').addEventListener('click', async () => {
+  const msg = $('join-msg'); msg.textContent = '';
+  try {
+    const res = await fetch('/api/states', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ area: state.area, prev: getTeam() }) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    try { localStorage.setItem('coopTeam', state.area); } catch {}
+    st.teams = j.teams; st.total = Object.values(j.teams).reduce((a, b) => a + b, 0);
+    renderTeams();
+  } catch (e) { msg.textContent = e.message === 'too_many' ? t('states.tooMany') : t('states.joinErr'); }
+});
+fetch('/api/states').then((r) => r.json()).then((j) => { st = j; renderTeams(); }).catch(() => {});
 
 selectRegion();

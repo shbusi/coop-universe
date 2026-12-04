@@ -6,6 +6,7 @@ import * as logout from '../functions/api/logout.js';
 import * as pub from '../functions/api/public.js';
 import * as twin from '../functions/api/twin.js';
 import * as weather from '../functions/api/weather.js';
+import * as states from '../functions/api/states.js';
 import * as mapConfig from '../functions/api/map/config.js';
 import * as payConfig from '../functions/api/pay/config.js';
 import * as payOrder from '../functions/api/pay/order.js';
@@ -22,6 +23,7 @@ const ROUTES = {
   '/api/public': pub,
   '/api/twin': twin,
   '/api/weather': weather,
+  '/api/states': states,
   '/api/map/config': mapConfig,
   '/api/pay/config': payConfig,
   '/api/pay/order': payOrder,

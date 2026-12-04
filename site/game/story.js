@@ -2,6 +2,9 @@
 // 원칙: 결과보다 질문을 먼저 보여 준다 (예측 → 기다림 → 공개 → 다음 고리).
 // 브라우저(/studio)와 Node(렌더 · 업로드 도구)가 같은 파일을 쓴다. 문구는 i18n 사전의 story.* 키.
 import { BASE_HATCH } from './pedigree.js';
+import { REGIONS } from './regions.js';
+import { STATE_BREEDS } from './states.js';
+import { daylight, layFactor } from './sky.js';
 
 const DAY = 86400000;
 const addDays = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
@@ -88,7 +91,7 @@ export function shortPlan(m, next) {
 }
 
 /** 롱폼(가로 16:9): 콜드 오픈(결과 없이 질문만) → 농장 → 부화기 → 이번 주 공개들 → 다음 주 고리 */
-export function weeklyPlan(view, mo = moments(view)) {
+export function weeklyPlan(view, mo = moments(view), st = null) {
   const top = mo.list[0];
   const chapters = [];
   const ch = (key, beats) => chapters.push({ key, beats, dur: beats.reduce((a, b) => a + b.dur, 0) });
@@ -98,6 +101,11 @@ export function weeklyPlan(view, mo = moments(view)) {
     ...view.birds.filter((b) => b.status === 'alive').slice(0, 6).map((b) => beat('bird', 'story.birdLine', { name: b.name || '', breed: b.breed, pattern: b.traits.pattern, temper: b.traits.temper }, 3, { bird: b }))]);
   if (view.incubating.length) ch('story.chIncubator', view.incubating.map((b) => beat('incubator', 'story.incuLine', { n: b.eggsSet ?? '?', day: b.day, of: b.of, due: b.due }, 10, { batch: b })));
   if (mo.list.length) ch('story.chMoments', mo.list.flatMap((m) => shortPlan(m, null).beats.filter((b) => b.scene !== 'loop')).map((b) => ({ ...b, dur: b.dur + 1.5 })));
+  if (st && st.total > 0) {
+    const [a, b] = st.rivalry || [];
+    ch('states.chStates', [beat('map', 'states.total', { n: st.total, k: Object.values(st.teams).filter(Boolean).length }, 8, { teams: st.teams }),
+      ...(a ? [beat('versus', 'states.vHook', { a: nameOf(a), b: nameOf(b) }, 6, { pair: [[a, st.teams[a] || 0], [b, st.teams[b] || 0]] })] : [])]);
+  }
   ch('story.chNext', [nextBeat(mo.next, 6), beat('ask', 'story.comment', {}, 5), beat('end', 'story.cta', {}, 5)]);
   let t = 0;
   for (const c of chapters) { c.start = t; t += c.dur; }
@@ -108,12 +116,67 @@ export function weeklyPlan(view, mo = moments(view)) {
     worthy: chapters.length >= 3 && chapters.every((c) => c.dur >= 10) && mo.list.length > 0 };
 }
 
-/** 이번 주에 만들 에피소드 전부 */
-export function episodes(view, opts) {
+// ── 주(州) 이야기: 시리즈 "50개 주" · 빈 주 모집 · 이번 주 라이벌 · 순위
+const US = REGIONS.us.areas;
+const plan = (id, kind, beats, title) => ({ id, fmt: 'short', kind, title, hook: beats[0], beats, duration: beats.reduce((a, b) => a + b.dur, 0) });
+
+/** 한 주의 숏폼: 그 주에서 만들어진 품종이 있으면 품종, 없으면 그 주 겨울 낮 길이와 산란 */
+export function stateShort(area, year = 2026) {
+  const f = STATE_BREEDS[area.id];
+  if (f) {
+    const fact = beat('fact', f.how === 'uncertain' ? 'states.factUncertain' : 'states.factDeveloped', { b: f.breed, s: area.name, y: f.year }, 4.5);
+    return plan(`state-${area.id}`, 'state', [
+      beat('hook', 'states.sHookBreed', { s: area.name }, 2.5, { egg: true }),
+      beat('crack', 'story.crack', {}, 2.5, { egg: true }),
+      beat('state', 'states.sRevealBreed', { b: f.breed }, 3, { state: area.id }),
+      fact,
+      ...(f.symbol ? [beat('fact', 'states.factSymbol', { s: area.name, sym: f.symbol }, 3.5)] : []),
+      ...(f.rare ? [beat('fact', 'states.factRare', {}, 2.5)] : []),
+      beat('ask', 'states.sAsk', {}, 3)], { key: 'states.titleBreed', params: { s: area.name } });
+  }
+  const h = daylight(area.lat, area.lon, new Date(Date.UTC(year, 11, 21))).hours;
+  const p = layFactor(h).light;
+  return plan(`state-${area.id}`, 'state', [
+    beat('hook', 'states.sHookLight', { s: area.name, h: h.toFixed(1) }, 3, { state: area.id }),
+    beat('wait', 'story.wait', { from: 1, to: 21 }, 3),
+    beat('reveal', 'states.sRevealLight', { p: `${Math.round(p * 100)}%` }, 3.5, { big: Math.round(p * 100), suffix: '%' }),
+    beat('ask', 'states.sAsk', {}, 3)], { key: 'states.titleLight', params: { s: area.name } });
+}
+/** 시리즈 순서: 자기 품종이 있는 주부터, 나머지는 이름순 */
+export const stateSeries = (year) => [...US].sort((a, b) => !!STATE_BREEDS[b.id] - !!STATE_BREEDS[a.id] || a.name.localeCompare(b.name)).map((a) => stateShort(a, year));
+
+const nameOf = (id) => US.find((a) => a.id === id)?.name || id;
+/** st: /api/states 응답 */
+export function stateShorts(st, week) {
+  const out = [];
+  const teams = st.teams || {};
+  const empty = US.filter((a) => !teams[a.id]).length;
+  if (st.total > 0 && empty > 0) out.push(plan(`teams-${week}`, 'teams', [
+    beat('hook', 'states.rHook', { n: empty }, 3),
+    beat('map', 'states.total', { n: st.total, k: US.length - empty }, 5, { teams }),
+    beat('ask', 'states.rAsk', {}, 3.5)], { key: 'states.titleRecruit', params: { n: empty } }));
+  const [a, b] = st.rivalry || [];
+  if (a && (teams[a] || teams[b])) out.push(plan(`rival-${week}-${a}-${b}`, 'rival', [
+    beat('hook', 'states.vHook', { a: nameOf(a), b: nameOf(b) }, 3),
+    beat('versus', 'states.vHook', { a: nameOf(a), b: nameOf(b) }, 4, { pair: [[a, teams[a] || 0], [b, teams[b] || 0]] }),
+    beat('ask', 'states.vAsk', {}, 3.5)], { key: 'states.titleVs', params: { a: nameOf(a), b: nameOf(b) } }));
+  const q = (st.standings || []).filter((x) => x.qualified);
+  if (q.length >= 3) out.push(plan(`top-${week}`, 'top', [
+    beat('hook', 'states.tHook', {}, 3),
+    beat('wait', 'story.wait', { from: 1, to: 7 }, 2.5),
+    beat('table', 'states.tReveal', { a: nameOf(q[0].id), b: nameOf(q[1].id), c: nameOf(q[2].id) }, 5, { rows: q.slice(0, 3).map((x) => [nameOf(x.id), x.score]) }),
+    beat('ask', 'states.vAsk', {}, 3)], { key: 'states.titleTop', params: {} }));
+  return out;
+}
+
+/** 이번 주에 만들 에피소드 전부. opts.states: /api/states 응답 (있으면 주 대항 숏폼 · 롱폼 챕터 추가) */
+export function episodes(view, opts = {}) {
   const mo = moments(view, opts);
+  const week = isoWeek(mo.to);
   const shorts = mo.list.map((m) => shortPlan(m, mo.next));
-  const long = weeklyPlan(view, mo);
-  return { from: mo.from, to: mo.to, shorts, long: long.worthy ? long : null };
+  if (opts.states) shorts.push(...stateShorts(opts.states, week));
+  const long = weeklyPlan(view, mo, opts.states);
+  return { from: mo.from, to: mo.to, shorts, long: long.worthy ? long : null, series: stateSeries(Number(mo.to.slice(0, 4))) };
 }
 
 // ── 문구 · 메타데이터 (사전 dict 는 /i18n/<lang>.js 의 default) ──

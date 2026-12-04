@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { episodes, videoMeta, epIdFrom } from '../site/game/story.js';
+import { weekIndex } from '../site/game/states.js';
 import { renderVideo } from './render-video.mjs';
 import { accessToken, uploadedEpisodes, uploadVideo } from './youtube.mjs';
 
@@ -34,20 +35,25 @@ if (canUpload) {
 }
 
 const view = viewArg ? JSON.parse(fs.readFileSync(viewArg, 'utf8')) : await (await fetch(`${site}/api/twin`)).json();
+// 주 대항 데이터도 같이 고정해서 넘긴다 (스튜디오가 view.states 를 쓴다)
+if (!view.states) view.states = await fetch(`${site}/api/states`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const dict = (await import(`../site/i18n/${lang}.js`)).default;
 const en = (await import('../site/i18n/en.js')).default;
-const eps = episodes(view);
+const eps = episodes(view, { states: view.states });
 let plans = [...(eps.long ? [eps.long] : []), ...eps.shorts];
 console.log(`week ${eps.from}..${eps.to}: ${plans.length} episode(s) planned`);
 
-let token = null;
+// "50개 주" 시리즈는 매주 한 편: 아직 안 올린 것 중 맨 앞 (업로드 정보가 없으면 주차로 고른다)
+let token = null, done = new Set();
 if (canUpload) {
   token = await accessToken(creds);
-  const done = await uploadedEpisodes(token, { epIdFrom });
+  done = await uploadedEpisodes(token, { epIdFrom, pages: 4 });
   plans = plans.filter((p) => !done.has(p.id));
   console.log(`${plans.length} not yet on the channel`);
 }
-plans = plans.slice(0, max);
+const nextState = canUpload ? eps.series.find((p) => !done.has(p.id)) : eps.series[weekIndex(eps.to) % eps.series.length];
+plans = plans.slice(0, max - (nextState ? 1 : 0));
+if (nextState) plans.push(nextState);
 
 fs.mkdirSync(outDir, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright');

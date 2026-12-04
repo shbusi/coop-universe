@@ -86,3 +86,26 @@ test('숨은 유전자: 블루 × 블루 → 블랙 · 스플래시', () => {
   for (const c of colors) assert.ok(Math.abs(c.p - 0.25) < 1e-9);
   assert.deepEqual(surprises(BREEDS.australorp.g, BREEDS.australorp.g), []);
 });
+
+test('주(州) 이야기: 시리즈 51편 · 품종 주가 먼저 · 모집 · 라이벌 · 순위', async () => {
+  const { stateShorts, stateSeries } = await import('../site/game/story.js');
+  const series = stateSeries(2026);
+  assert.equal(series.length, 51);
+  assert.equal(new Set(series.map((p) => p.id)).size, 51);
+  assert.ok(series.slice(0, 9).every((p) => p.beats.some((b) => b.key === 'states.sRevealBreed')));
+  const ak = series.find((p) => p.id === 'state-AK');
+  assert.match(ak.beats[0].params.h, /^\d+\.\d$/);
+  assert.ok(Number(ak.beats[0].params.h) < 7); // 주노의 동지 낮 길이
+  for (const p of series) {
+    const m = videoMeta(p, en, { site: 'https://example.org' });
+    assert.ok(!/\{\w+\}/.test(m.title + m.description), m.title);
+  }
+  const st = { total: 5, teams: { OH: 3, MI: 2 }, rivalry: ['OH', 'MI'],
+    standings: ['RI', 'DE', 'OH'].map((id, i) => ({ id, qualified: true, score: 900 - i * 10, coops: 3 })) };
+  const s = stateShorts(st, '2026-W49');
+  assert.deepEqual(s.map((p) => p.kind), ['teams', 'rival', 'top']);
+  assert.equal(s[0].hook.params.n, 49);
+  assert.equal(stateShorts({ total: 0, teams: {}, rivalry: ['OH', 'MI'], standings: [] }, 'W').length, 0);
+  const e = episodes(v, { states: st });
+  assert.ok(e.long.chapters.some((c) => c.key === 'states.chStates'));
+});

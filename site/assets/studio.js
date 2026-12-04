@@ -3,6 +3,7 @@
 import { h } from './common.js';
 import { detectLang } from './i18n.js';
 import { episodes, beatText, fmt } from '/game/story.js';
+import { TILES, tileLevel } from '/game/states.js';
 
 const q = new URLSearchParams(location.search);
 const lang = detectLang();
@@ -13,8 +14,10 @@ const render = q.get('render') === '1';
 document.body.classList.toggle('render', render);
 
 const view = await (await fetch(q.get('src') || '/api/twin')).json();
-const eps = episodes(view, q.get('to') ? { to: q.get('to') } : undefined);
-const all = [...(eps.long ? [eps.long] : []), ...eps.shorts];
+// 주 대항 데이터: 렌더러가 넘긴 view.states 가 있으면 그것, 없으면 사이트에서
+const states = view.states ?? await fetch('/api/states').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const eps = episodes(view, { ...(q.get('to') ? { to: q.get('to') } : {}), states });
+const all = [...(eps.long ? [eps.long] : []), ...eps.shorts, ...eps.series];
 const fmtWanted = q.get('fmt');
 const plan = all.find((p) => p.id === q.get('ep')) || (fmtWanted && all.find((p) => p.fmt === fmtWanted));
 
@@ -54,7 +57,7 @@ function scene(b) {
     case 'reveal': {
       const big = h('div', { class: 'big' }, '0');
       s.append(big, tx());
-      countTo(big, 0, b.big ?? 0, Math.min(1.2, b.dur / 2));
+      countTo(big, 0, b.big ?? 0, Math.min(1.2, b.dur / 2), (n) => `${n}${b.suffix || ''}`);
       break;
     }
     case 'bird':
@@ -75,6 +78,27 @@ function scene(b) {
       requestAnimationFrame(() => { bar.style.transitionDuration = '2s'; bar.style.width = `${Math.round((b.batch.day / b.batch.of) * 100)}%`; });
       break;
     }
+    case 'state':
+      s.append(h('div', { class: 'sub' }, b.state), h('div', { class: 'big name' }, text(b))); break;
+    case 'fact':
+      s.append(h('div', { class: 'txt fact' }, text(b))); break;
+    case 'map': {
+      const max = Math.max(1, ...Object.values(b.teams));
+      s.append(h('div', { class: 'tilemap' }, Object.entries(TILES).map(([id, [x, y]], i) => h('div', {
+        class: `t lv${tileLevel(b.teams[id] || 0, max)}`, style: `grid-column:${x + 1};grid-row:${y + 1};animation-delay:${(i * 0.03).toFixed(2)}s` }, id))), tx());
+      break;
+    }
+    case 'versus': {
+      const [[a, na], [c, nc]] = b.pair;
+      const side = (id, n, win) => h('div', { class: `vs-side${win ? ' win' : ''}` }, h('div', { class: 'sub' }, id), h('div', { class: 'big' }, '0'));
+      const A = side(a, na, na > nc), C = side(c, nc, nc > na);
+      s.append(h('div', { class: 'vs' }, A, h('div', { class: 'txt' }, 'VS'), C));
+      countTo(A.lastChild, 0, na, 1.5); countTo(C.lastChild, 0, nc, 1.5);
+      break;
+    }
+    case 'table':
+      s.append(h('ol', { class: 'table' }, b.rows.map(([name, score], i) => h('li', { style: `animation-delay:${0.4 + i * 0.6}s` }, h('b', {}, `${i + 1}`), ` ${name} `, h('span', {}, score)))));
+      break;
     case 'loop':
       s.append(egg(), tx()); break;
     default:
