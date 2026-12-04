@@ -20,6 +20,8 @@
     <li><b>No accounts yet.</b> We do not ask for your name, email, or location to use the game pages.</li>
     <li><b>Language, coop region, your hatch guesses and which sealed chicks you have opened</b> are saved in your own browser (localStorage) and never sent to us. Weather is looked up by region, not by your location.</li>
     <li><b>State teams.</b> When you join a state team we add one to that state's count. We do not store who joined. To limit abuse we keep a one-way hash of your IP address mixed with the date for one day, then it expires.</li>
+    <li><b>Votes, hatch guesses and name ideas.</b> We store totals per option and per state, nothing about who voted. To allow one vote per poll we keep a one-way hash of your IP address until shortly after the poll closes. Suggested names are visible only to the farm until approved.</li>
+    <li><b>YouTube comments.</b> If you comment on our question videos with a state and a letter or number (like #OH B), we count it the same way. We keep only a one-way hash of the commenting channel's ID to avoid counting twice, never your name.</li>
     <li><b>Payments</b> are handled by PayPal. PayPal shares the result of the payment with us. We keep only the order ID, capture ID, amount, tier, payer country code, and time. We do not store your name, email, address, or card details. PayPal's own privacy statement covers what PayPal collects.</li>
     <li><b>Server logs</b> kept by our host (Cloudflare) may include IP addresses for security and are not used for advertising.</li>
   </ul>

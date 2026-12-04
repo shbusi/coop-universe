@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { accessToken, uploadedEpisodes, uploadVideo, YtError } from '../tools/youtube.mjs';
+import { accessToken, uploadedEpisodes, uploadVideo, videoComments, commentTarget, YtError } from '../tools/youtube.mjs';
 import { epIdFrom } from '../site/game/story.js';
 
 const json = (o, init = {}) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json', ...(init.headers || {}) }, ...init });
@@ -17,8 +17,8 @@ test('토큰 갱신은 refresh_token 그랜트로', async () => {
 
 test('이미 올린 에피소드를 설명의 ep: 줄로 찾는다', async () => {
   const f = async (u) => u.includes('/channels') ? json({ items: [{ contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] })
-    : json({ items: [{ snippet: { description: 'hi\n\nep:hatch-abc' } }, { snippet: { description: 'no tag' } }] });
-  assert.deepEqual([...await uploadedEpisodes('AT', { epIdFrom }, f)], ['hatch-abc']);
+    : json({ items: [{ snippet: { description: 'hi\n\nep:hatch-abc', resourceId: { videoId: 'V1' } } }, { snippet: { description: 'no tag' } }] });
+  assert.deepEqual([...await uploadedEpisodes('AT', { epIdFrom }, f)], [['hatch-abc', 'V1']]);
 });
 
 test('업로드: 아동용 여부를 정하지 않으면 거부 · 정하면 resumable 두 단계', async () => {
@@ -41,4 +41,14 @@ test('업로드: 아동용 여부를 정하지 않으면 거부 · 정하면 res
 
 test('API 오류는 이유와 함께', async () => {
   await assert.rejects(accessToken({}, async () => json({ error: 'invalid_grant' }, { status: 400 })), /invalid_grant/);
+});
+
+test('댓글: 질문 영상만 대상 · 작성자 채널 id 와 본문만', async () => {
+  assert.deepEqual(commentTarget('ask-pick-2'), { poll: 'pick-2' });
+  assert.deepEqual(commentTarget('count-0123456789abcdef-2026-12-06'), { batch: '0123456789abcdef' });
+  assert.deepEqual(commentTarget('candle-0123456789abcdef'), { batch: '0123456789abcdef' });
+  assert.equal(commentTarget('hatch-0123456789abcdef'), null);
+  const f = async () => json({ items: [{ snippet: { topLevelComment: { snippet: { authorChannelId: { value: 'UC1' }, authorDisplayName: 'Someone', textOriginal: '#OH B' } } } }] });
+  assert.deepEqual(await videoComments('AT', 'V1', {}, f), [{ author: 'UC1', text: '#OH B' }]);
+  assert.deepEqual(await videoComments('AT', 'V1', {}, async () => new Response('{}', { status: 403 })), []);
 });

@@ -1,0 +1,2 @@
+import { handler } from './act.js';
+export const onRequestPost = handler('vote');

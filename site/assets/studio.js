@@ -16,7 +16,8 @@ document.body.classList.toggle('render', render);
 const view = await (await fetch(q.get('src') || '/api/twin')).json();
 // 주 대항 데이터: 렌더러가 넘긴 view.states 가 있으면 그것, 없으면 사이트에서
 const states = view.states ?? await fetch('/api/states').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const eps = episodes(view, { ...(q.get('to') ? { to: q.get('to') } : {}), states });
+const community = view.community ?? await fetch('/api/community').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const eps = episodes(view, { ...(q.get('to') ? { to: q.get('to') } : {}), states, community });
 const all = [...(eps.long ? [eps.long] : []), ...eps.shorts, ...eps.series];
 const fmtWanted = q.get('fmt');
 const plan = all.find((p) => p.id === q.get('ep')) || (fmtWanted && all.find((p) => p.fmt === fmtWanted));
@@ -91,6 +92,19 @@ function scene(b) {
       const A = side(a, na, na > nc), C = side(c, nc, nc > na);
       s.append(h('div', { class: 'vs' }, A, h('div', { class: 'txt' }, 'VS'), C));
       countTo(A.lastChild, 0, na, 1.5); countTo(C.lastChild, 0, nc, 1.5);
+      break;
+    }
+    case 'options':
+      s.append(tx(), h('ol', { class: 'table opts' }, b.options.map((o, i) => h('li', { style: `animation-delay:${0.5 + i * 0.5}s` }, h('b', {}, o.id), ` ${o.label}`))));
+      break;
+    case 'bars': {
+      const rows = b.options.map((o) => {
+        const p = (b.counts[o.id] || 0) / Math.max(1, b.total);
+        const bar = h('i');
+        requestAnimationFrame(() => { bar.style.transitionDuration = '1.8s'; bar.style.width = `${Math.round(p * 100)}%`; });
+        return h('li', { class: o.id === b.winner ? 'win' : '' }, h('span', {}, `${o.id} ${o.label}`), h('div', { class: 'bar' }, bar), h('b', {}, `${Math.round(p * 100)}%`));
+      });
+      s.append(h('ul', { class: 'vbars' }, rows), tx());
       break;
     }
     case 'table':

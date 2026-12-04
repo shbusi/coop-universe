@@ -461,3 +461,10 @@ html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { 
 .usmap .callout { cursor: pointer; }
 #teams-info .spr { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
 @media (max-width: 520px) { .tile b { font-size: 9px; } .tile span { font-size: 8px; } }
+
+/* 시청자 투표 */
+.poll .opts li.mine { outline: 2px solid var(--accent); }
+.poll .bars li.win b { color: var(--accent); }
+.poll .ok { color: var(--ok); }
+.adopted { margin: 0; color: var(--accent); } .adopted .spr { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.small { font-size: 11px; }

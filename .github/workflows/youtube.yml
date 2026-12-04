@@ -4,7 +4,8 @@
 name: YouTube weekly
 on:
   schedule:
-    - cron: '17 23 * * 6'   # 토 23:17 UTC = 일 08:17 KST · 토 저녁 미국 동부
+    - cron: '17 23 * * 6'   # 토 23:17 UTC = 일 08:17 KST · 토 저녁 미국 동부 — 렌더 · 업로드
+    - cron: '43 2 * * *'    # 매일 02:43 UTC — 질문 영상의 댓글(#OH B · #OH 9)만 집계
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,6 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Browser and ffmpeg
+        if: github.event.schedule != '43 2 * * *'
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
@@ -39,7 +41,8 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: node tools/youtube-weekly.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: node tools/youtube-weekly.mjs ${{ github.event.schedule == '43 2 * * *' && '--comments-only' || ((github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '') }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

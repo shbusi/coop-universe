@@ -19,6 +19,13 @@ const swatchOf = (color) => {
 
 const state = { M: clone(BREEDS['silkie-blue'].g), F: clone(BREEDS['silkie-blue'].g), preset: { M: 'silkie-blue', F: 'silkie-blue' }, relation: 'none' };
 state.F.B = ['b', 'W'];
+// 투표 카드에서 넘어온 짝: /lab?sire=<품종>&dam=<품종>&rel=<관계>
+{
+  const q = new URLSearchParams(location.search);
+  for (const [sex, k] of [['M', q.get('sire')], ['F', q.get('dam')]]) if (k && BREEDS[k]) { state[sex] = clone(BREEDS[k].g); state.preset[sex] = k; }
+  if (RELATIONS[q.get('rel')]) state.relation = q.get('rel');
+  state.F.B = [state.F.B[0], 'W'];
+}
 
 function parentCard(sex) {
   const el = $(sex === 'M' ? 'father' : 'mother');

@@ -172,5 +172,11 @@ $('join').addEventListener('click', async () => {
   } catch (e) { msg.textContent = e.message === 'too_many' ? t('states.tooMany') : t('states.joinErr'); }
 });
 fetch('/api/states').then((r) => r.json()).then((j) => { st = j; renderTeams(); }).catch(() => {});
+// 예상을 가장 잘 맞힌 주 (평균 오차, 표본 5개 이상)
+fetch('/api/community').then((r) => r.json()).then((c) => {
+  $('sharp').replaceChildren(h('p', { class: 'muted' }, t('comm.sharpLead')), c.sharp?.length
+    ? h('ol', { class: 'items' }, c.sharp.map((x) => h('li', {}, h('span', { class: 'grow' }, usName(x.state)), h('b', {}, t('comm.sharpRow', { e: x.error.toFixed(1) })))))
+    : h('p', { class: 'muted' }, t('comm.sharpNone')));
+}).catch(() => {});
 
 selectRegion();

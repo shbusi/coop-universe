@@ -26,12 +26,12 @@ export async function uploadedEpisodes(token, { epIdFrom, pages = 2 }, fetchFn =
   const ch = await (await ok(await fetchFn(`${API}/channels?part=contentDetails&mine=true`, { headers: auth }), 'channels')).json();
   const uploads = ch.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
   if (!uploads) throw new YtError('no channel for this account');
-  const ids = new Set();
+  const ids = new Map(); // ep id → videoId (Set 처럼 .has 로도 쓴다)
   let pageToken = '';
   for (let i = 0; i < pages; i++) {
     const u = `${API}/playlistItems?part=snippet&maxResults=50&playlistId=${uploads}${pageToken ? `&pageToken=${pageToken}` : ''}`;
     const j = await (await ok(await fetchFn(u, { headers: auth }), 'playlistItems')).json();
-    for (const it of j.items || []) { const id = epIdFrom(it.snippet?.description); if (id) ids.add(id); }
+    for (const it of j.items || []) { const id = epIdFrom(it.snippet?.description); if (id && !ids.has(id)) ids.set(id, it.snippet?.resourceId?.videoId); }
     if (!(pageToken = j.nextPageToken)) break;
   }
   return ids;
@@ -55,4 +55,30 @@ export async function uploadVideo(token, file, meta, { privacyStatus = 'private'
   if (!where) throw new YtError('upload init: no session URL');
   const put = await ok(await fetchFn(where, { method: 'PUT', headers: { 'content-type': 'video/mp4', 'content-length': String(size) }, body: fs.readFileSync(file) }), 'upload');
   return (await put.json()).id;
+}
+
+/** 영상 하나의 최상위 댓글 (최근 maxPages×100개). 할당량 1단위/쪽. 작성자는 채널 id 로만 넘긴다 */
+export async function videoComments(token, videoId, { maxPages = 3 } = {}, fetchFn = fetch) {
+  const out = [];
+  let pageToken = '';
+  for (let i = 0; i < maxPages; i++) {
+    const u = `${API}/commentThreads?part=snippet&maxResults=100&textFormat=plainText&videoId=${videoId}${pageToken ? `&pageToken=${pageToken}` : ''}`;
+    const res = await fetchFn(u, { headers: { authorization: `Bearer ${token}` } });
+    if (res.status === 403) break; // 댓글이 꺼진 영상 (아동용 등)
+    const j = await (await ok(res, 'commentThreads')).json();
+    for (const it of j.items || []) {
+      const c = it.snippet?.topLevelComment?.snippet;
+      if (c?.authorChannelId?.value) out.push({ author: c.authorChannelId.value, text: c.textOriginal || c.textDisplay || '' });
+    }
+    if (!(pageToken = j.nextPageToken)) break;
+  }
+  return out;
+}
+
+/** 에피소드 id → 댓글이 무엇에 대한 것인지: ask-<투표> = 투표, count-/candle-<배치> = 부화 예상 */
+export function commentTarget(ep) {
+  let m;
+  if ((m = ep.match(/^ask-([a-z0-9-]{3,24})$/))) return { poll: m[1] };
+  if ((m = ep.match(/^(?:count|candle)-([0-9a-f]{16})/))) return { batch: m[1] };
+  return null;
 }

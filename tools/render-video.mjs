@@ -8,11 +8,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-// ESM import 는 전역 설치를 못 찾으므로 require 로 읽는다 (CI 에서는 npm 으로 설치)
-const { chromium } = createRequire(import.meta.url)('playwright');
+// ESM import 는 전역 설치를 못 찾으므로 require 로 읽는다 (CI 에서는 npm 으로 설치). 쓸 때만 읽는다.
+const chromiumLazy = () => createRequire(import.meta.url)('playwright').chromium;
 
 export async function renderVideo({ base, ep, out, lang = 'en', view = null, to = null, browser: shared = null }) {
-  const browser = shared || await chromium.launch();
+  const browser = shared || await chromiumLazy().launch();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-'));
   try {
     // 크기를 알기 위해 먼저 계획만 읽는다

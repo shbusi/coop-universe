@@ -8,14 +8,15 @@
 //   YT_MAX_UPLOADS      한 번에 올릴 최대 편수 (기본 4: 하루 할당량 10,000 ÷ 업로드 1,600)
 //   VIDEO_LANG          en(기본) · es · zh · tl · vi · ko
 //   OUT_DIR             결과 폴더 (기본 out/videos)
-// 인자: --view file.json (사이트 대신 이 데이터) · --dry-run
+//   IMPORT_TOKEN        있으면 질문 영상(투표 · 부화 예상)의 댓글 "#OH B" · "#OH 9" 을 사이트 집계에 넣는다
+// 인자: --view file.json (사이트 대신 이 데이터) · --dry-run · --comments-only (댓글만 가져오고 끝)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { episodes, videoMeta, epIdFrom } from '../site/game/story.js';
 import { weekIndex } from '../site/game/states.js';
 import { renderVideo } from './render-video.mjs';
-import { accessToken, uploadedEpisodes, uploadVideo } from './youtube.mjs';
+import { accessToken, uploadedEpisodes, uploadVideo, videoComments, commentTarget } from './youtube.mjs';
 
 const env = process.env;
 const args = process.argv.slice(2);
@@ -34,20 +35,47 @@ if (canUpload) {
   madeForKids = env.YT_MADE_FOR_KIDS === 'true';
 }
 
+const commentsOnly = args.includes('--comments-only');
+
+// 질문 영상의 댓글을 사이트 집계로 (작성자 채널 id 는 사이트에서 해시로만 중복 확인)
+async function importAllComments(token, done) {
+  if (!env.IMPORT_TOKEN) { console.log('IMPORT_TOKEN not set: skipping comment import'); return; }
+  for (const [ep, videoId] of done) {
+    const target = commentTarget(ep);
+    if (!target || !videoId) continue;
+    const items = await videoComments(token, videoId);
+    if (!items.length) continue;
+    const r = await fetch(`${site}/api/import/comments`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.IMPORT_TOKEN}` },
+      body: JSON.stringify({ ...target, items }) });
+    console.log(`comments ${ep}: ${items.length} read, ${r.ok ? (await r.json()).added : `error ${r.status}`} counted`);
+  }
+}
+if (commentsOnly) {
+  if (!creds.clientId || !creds.clientSecret || !creds.refreshToken) { console.log('YouTube secrets not set: nothing to do'); process.exit(0); }
+  const token = await accessToken(creds);
+  await importAllComments(token, await uploadedEpisodes(token, { epIdFrom, pages: 2 }));
+  process.exit(0);
+}
+
 const view = viewArg ? JSON.parse(fs.readFileSync(viewArg, 'utf8')) : await (await fetch(`${site}/api/twin`)).json();
 // 주 대항 데이터도 같이 고정해서 넘긴다 (스튜디오가 view.states 를 쓴다)
 if (!view.states) view.states = await fetch(`${site}/api/states`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const dict = (await import(`../site/i18n/${lang}.js`)).default;
 const en = (await import('../site/i18n/en.js')).default;
-const eps = episodes(view, { states: view.states });
+// 영상을 만들기 전에 댓글부터 반영한다 (결과 영상에 댓글 표도 들어가도록)
+let token = null, done = new Map();
+if (canUpload) {
+  token = await accessToken(creds);
+  done = await uploadedEpisodes(token, { epIdFrom, pages: 4 });
+  await importAllComments(token, done);
+}
+if (!view.community) view.community = await fetch(`${site}/api/community`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const eps = episodes(view, { states: view.states, community: view.community });
 let plans = [...(eps.long ? [eps.long] : []), ...eps.shorts];
 console.log(`week ${eps.from}..${eps.to}: ${plans.length} episode(s) planned`);
 
 // "50개 주" 시리즈는 매주 한 편: 아직 안 올린 것 중 맨 앞 (업로드 정보가 없으면 주차로 고른다)
-let token = null, done = new Set();
 if (canUpload) {
-  token = await accessToken(creds);
-  done = await uploadedEpisodes(token, { epIdFrom, pages: 4 });
   plans = plans.filter((p) => !done.has(p.id));
   console.log(`${plans.length} not yet on the channel`);
 }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>시청자 참여 — 운영</title>
+<link rel="icon" href="/assets/px/heart.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/ops"><img class="spr" src="/assets/px/hen.svg" alt="">운영 관리</a>
+  <div class="top-actions"><span id="status" role="status"></span><a class="btn outline sm" href="/twin" target="_blank" rel="noopener">공개 화면</a></div>
+</div></header>
+<main class="wrap">
+  <section class="block">
+    <h1 class="sec-title"><img class="spr" src="/assets/px/heart.svg" alt="">시청자 참여</h1>
+    <p class="lead">시청자가 고른 것은 실제 농장에서 그대로 합니다. 짝짓기 후보는 근교계수 12.5% 미만 · 심한 곱슬(F/F) 0% 인 것만 저장됩니다.
+      진행 중인 투표의 결과는 공개 화면에 나오지 않고, 마감 후 영상과 페이지에서 공개됩니다.</p>
+  </section>
+  <section class="block"><h2 class="sub-head">투표</h2><div class="grid" id="polls"></div></section>
+  <section class="block"><h2 class="sub-head">새 투표</h2><div class="card" id="new"></div></section>
+  <section class="block"><h2 class="sub-head">부화 예상 확정</h2><p class="muted">부화가 끝난 배치의 예상을 확정하면 주별 정확도(가장 잘 맞힌 주)에 더해집니다. 배치마다 한 번만.</p><div class="card" id="resolve"></div></section>
+  <section class="block"><h2 class="sub-head">입양 (주 팀이 이름 지은 개체)</h2><div class="card" id="adopt"></div></section>
+</main>
+<script src="/ops/community.js" type="module"></script>
+</body>
+</html>

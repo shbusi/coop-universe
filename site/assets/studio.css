@@ -58,3 +58,8 @@ body:not(.render) .frame { transform-origin: top left; }
 .usmap .lbl.side { text-anchor: start; }
 .usmap .lead { stroke: #a7a3c4; stroke-width: .8; }
 @keyframes fade { from { opacity: 0; } }
+.table.opts b { display: inline-block; min-width: 1.4em; border: 6px solid #feae34; text-align: center; margin-right: 12px; }
+.vbars { list-style: none; padding: 0; margin: 0; width: 86%; max-width: 1400px; display: grid; gap: 28px; text-align: left; font-size: calc(var(--u) * .05); }
+.vbars li { display: grid; grid-template-columns: 1fr; gap: 8px; } .vbars .bar { width: 100%; } .vbars b { color: #a7a3c4; }
+.vbars li.win b, .vbars li.win span { color: #feae34; }
+.table.opts { font-size: calc(var(--u) * .05); }

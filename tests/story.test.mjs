@@ -109,3 +109,30 @@ test('주(州) 이야기: 시리즈 51편 · 품종 주가 먼저 · 모집 · �
   const e = episodes(v, { states: st });
   assert.ok(e.long.chapters.some((c) => c.key === 'states.chStates'));
 });
+
+test('시청자 참여: 질문 숏폼 · 결과 숏폼 · 부화 예상 장면 · 롱폼 챕터', async () => {
+  const hatchBatch = v.events.find((e) => e.type === 'hatch').batch;
+  const community = {
+    polls: [
+      { id: 'pick-2', kind: 'pair', title: '', phase: 'open', opens: '2026-12-01', closes: '2026-12-07', status: 'open',
+        options: [{ id: 'A', label: 'Blue × Blue' }, { id: 'B', label: 'Silkie × Cheonggye' }], tally: { total: 40 }, winner: null },
+      { id: 'name-1', kind: 'name', title: '', phase: 'done', opens: '2026-11-20', closes: '2026-11-30', status: 'done', doneAt: '2026-12-02',
+        options: [{ id: 'A', label: 'Pepper' }, { id: 'B', label: 'Buckeye Betty' }], tally: { counts: { A: 10, B: 30 }, total: 40 }, winner: 'B', winnerTopState: 'OH' },
+    ],
+    predictions: { [hatchBatch]: { total: 25, mode: 10, exact: 0.12, states: [{ state: 'IA', qualified: true }] } },
+  };
+  const e = episodes(v, { community });
+  const ask = e.shorts.find((p) => p.kind === 'ask'), dec = e.shorts.find((p) => p.kind === 'decided');
+  assert.equal(ask.id, 'ask-pick-2');
+  assert.equal(dec.id, 'decided-name-1');
+  assert.equal(dec.beats[1].params.p, '75%');
+  assert.equal(beatText(en, dec.beats[2]), 'Most of those votes came from Ohio.');
+  const hatch = e.shorts.find((p) => p.kind === 'hatch');
+  assert.ok(hatch.beats.some((b) => b.key === 'comm.gCrowd'));
+  assert.equal(beatText(en, hatch.beats.find((b) => b.key === 'comm.gSharp')), 'Sharpest state: Iowa.');
+  assert.equal(videoMeta(ask, en).title, 'You decide: Which pairing goes into the incubator next? #Shorts');
+  const you = e.long.chapters.find((c) => c.key === 'comm.chYou');
+  assert.ok(you);
+  assert.equal(you.beats.at(-1).key, 'comm.askVote'); // 결과 먼저, 질문으로 끝
+  for (const p of [...e.shorts, e.long]) assert.ok(!/\{\w+\}/.test(videoMeta(p, ko, { fallback: en }).title));
+});
