@@ -1,6 +1,7 @@
 import { h, spr } from './common.js';
 import { BREEDS, LOCI, LOCUS_ORDER, TRAIT_NAMES, SWATCH, cross, phenotype, describe, formatGenotype } from '/game/genetics.js';
 import { RELATIONS, relationF, consequences, BASE_HATCH } from '/game/pedigree.js';
+import { SEEDS, ETYMOLOGY, BRANCHES, seedFor } from '/game/karma-seeds.js';
 
 const $ = (id) => document.getElementById(id);
 const pctTxt = (p) => (p === 1 ? '100%' : p < 0.001 ? '<0.1%' : `${+(p * 100).toFixed(1)}%`);
@@ -29,7 +30,8 @@ function parentCard(sex) {
       state[sex] = clone(BREEDS[e.target.value].g);
       state.preset[sex] = e.target.value;
       if (sex === 'F') state.F.B = [state.F.B[0], 'W'];
-      render();
+      renderSeeds();
+render();
     } }, h('option', { value: '' }, state.preset[sex] ? '품종 프리셋 고르기…' : '직접 조합 (프리셋 아님)'),
       Object.entries(BREEDS).map(([k, b]) => h('option', { value: k, selected: state.preset[sex] === k }, b.name))),
     h('p', { class: 'look' }, swatchOf(ph.color), describe(ph)),
@@ -47,6 +49,19 @@ const KARMA_TEXT = {
   warn: '숨어 있던 열성 결함이 드러나기 시작합니다. 원하는 형질을 고정하는 대가입니다.',
   heavy: '근교약세: 부화율과 활력이 눈에 띄게 떨어집니다. 이 선택은 다음 세대까지 따라갑니다.',
 };
+const LEVEL_BRANCH = { none: 'share', light: 'care', warn: 'show', heavy: 'lineage' };
+const LANG = { pli: 'pi', sa: 'sa', lzh: 'lzh' };
+const seedQuote = (s, full) => h('blockquote', { class: 'seed' },
+  h('p', {}, s.ko),
+  h('p', { class: 'orig', lang: LANG[s.lang] }, s.original),
+  full && s.en ? h('p', { class: 'muted', lang: 'en' }, `“${s.en.text}” — ${s.en.by}`) : null,
+  h('cite', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.ref)),
+  full ? h('p', { class: 'muted small' }, `${BRANCHES[s.branch]} · ${s.moment}`, h('br'), `${s.license.name}${s.license.commercial ? '' : ' — 상용화 전 재확인'}`) : null);
+function renderSeeds() {
+  $('seeds').replaceChildren(...SEEDS.map((s) => h('div', { class: 'card' }, h('div', { class: 'muted' }, s.tradition), seedQuote(s, true))));
+  $('etym').replaceChildren(...ETYMOLOGY.map((e) => h('li', {}, h('b', { style: 'min-width:150px' }, e.term), h('span', { class: 'grow' }, e.text, ' ', h('a', { href: e.ref, target: '_blank', rel: 'noopener', class: 'muted' }, '출처')))));
+}
+
 function renderKarma() {
   const F = relationF(state.relation);
   const c = consequences(F);
@@ -62,6 +77,7 @@ function renderKarma() {
           Object.entries(RELATIONS).map(([k, r]) => h('option', { value: k, selected: state.relation === k }, r.name))))),
     h('p', {}, h('b', {}, `근교계수 ${pct(F)}`), ' · ', KARMA_TEXT[c.level]),
     h('ul', { class: 'bars' }, meter('예상 부화율', c.hatch, BASE_HATCH), meter('활력', c.vigor, 1), meter('숨은 결함 드러날 확률', c.hidden, 0.4)),
+    seedQuote(seedFor(LEVEL_BRANCH[c.level])),
     h('p', { class: 'muted' }, '근교계수는 실제 혈통에서 계산한 값(Wright)이고, 부화율·활력·결함 수치는 방향만 실제와 같은 게임 가정값입니다. 게임에서는 부화일·품평회에서 이 대가가 원인과 함께 되돌아옵니다.'));
 }
 
@@ -87,4 +103,5 @@ function render() {
 
 $('loci').replaceChildren(...LOCUS_ORDER.map((k) => h('li', {}, h('b', { style: 'min-width:96px' }, LOCI[k].name),
   h('code', {}, LOCI[k].alleles.join(' / ')), h('span', { class: 'grow muted' }, LOCI[k].note))));
+renderSeeds();
 render();

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `/` | 모두 | 청사진, 로드맵, 공개로 표시한 운영 일지·부화 기록 |
 | `/twin` | 모두 | 디지털 트윈 농장: 공개 개체 · 부화기 진행 · 출생 증명 해시 |
-| `/lab` | 모두 | 교배 실험실: 실제 닭 유전 규칙으로 새끼의 겉모습 확률 계산, 부모 관계별 업보(근교계수) (엔진 `site/game/genetics.js`, `site/game/pedigree.js`) |
+| `/lab` | 모두 | 교배 실험실: 실제 닭 유전 규칙으로 새끼의 겉모습 확률 계산, 부모 관계별 업보(근교계수)와 업에 관한 고문헌 (엔진 `site/game/genetics.js`, `pedigree.js`, `karma-seeds.js`) |
 | `/api/twin` | 모두 (CORS) | 게임과 외부 도구용 트윈 데이터 JSON — 계약은 [게임 기획서](docs/game-design.md) 7장 |
 | `/ops` | 운영자만 (비밀번호) | 요약, 부지 선정, 로드맵 관리, 운영 일지, 부화 배치와 개체(디지털 트윈), 품종 평가 (시세 · 영상 조회수 기록), 월간 평가 |
 
@@ -83,5 +83,5 @@ npx wrangler pages deploy
 ## 테스트
 
 ```bash
-node --test tests/genetics.test.mjs tests/pedigree.test.mjs   # 유전 엔진 · 혈통(근교계수) 엔진
+node --test tests/genetics.test.mjs tests/pedigree.test.mjs tests/karma-seeds.test.mjs   # 유전 · 혈통 엔진, 고문헌 씨앗
 ```

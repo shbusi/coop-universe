@@ -398,3 +398,11 @@ ul.bars li > .grow { white-space: nowrap; }
 .karma.k-warn { border-left-color: #d9822b; }
 .karma.k-heavy { border-left-color: #c0392b; }
 .karma.k-heavy .pbar i { background: #c0392b; }
+
+/* 고문헌 씨앗 */
+.seed { margin: 12px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: rgba(0,0,0,.03); }
+.seed p { margin: 0 0 6px; }
+.seed .orig { font-style: italic; color: var(--muted-fg); font-size: .92em; word-break: break-word; }
+.seed cite { font-style: normal; font-size: .85em; }
+.seeds { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.small { font-size: .8em; }
