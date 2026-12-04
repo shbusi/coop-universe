@@ -1,5 +1,6 @@
 import { h, spr } from './common.js';
 import { BREEDS, LOCI, LOCUS_ORDER, TRAIT_NAMES, SWATCH, cross, phenotype, describe, formatGenotype } from '/game/genetics.js';
+import { RELATIONS, relationF, consequences, BASE_HATCH } from '/game/pedigree.js';
 
 const $ = (id) => document.getElementById(id);
 const pctTxt = (p) => (p === 1 ? '100%' : p < 0.001 ? '<0.1%' : `${+(p * 100).toFixed(1)}%`);
@@ -9,7 +10,7 @@ const swatchOf = (color) => {
   return h('i', { class: `sw${color.includes('횡반') ? ' barred' : ''}`, style: `background:${SWATCH[key]}` });
 };
 
-const state = { M: clone(BREEDS['silkie-blue'].g), F: clone(BREEDS['silkie-blue'].g), preset: { M: 'silkie-blue', F: 'silkie-blue' } };
+const state = { M: clone(BREEDS['silkie-blue'].g), F: clone(BREEDS['silkie-blue'].g), preset: { M: 'silkie-blue', F: 'silkie-blue' }, relation: 'none' };
 state.F.B = ['b', 'W'];
 
 function parentCard(sex) {
@@ -40,7 +41,32 @@ function parentCard(sex) {
         alleleSelect(k, 0), alleleSelect(k, 1)))))].filter(Boolean));
 }
 
+const KARMA_TEXT = {
+  none: '혈연이 없어 숨은 결함이 겹칠 일이 거의 없습니다.',
+  light: '조금 가까운 사이입니다. 한 번은 괜찮지만 반복되면 쌓입니다.',
+  warn: '숨어 있던 열성 결함이 드러나기 시작합니다. 원하는 형질을 고정하는 대가입니다.',
+  heavy: '근교약세: 부화율과 활력이 눈에 띄게 떨어집니다. 이 선택은 다음 세대까지 따라갑니다.',
+};
+function renderKarma() {
+  const F = relationF(state.relation);
+  const c = consequences(F);
+  const pct = (x) => `${+(x * 100).toFixed(1)}%`;
+  const meter = (label, v, base) => h('li', {}, h('span', { class: 'grow' }, label),
+    h('span', { class: 'pbar' }, h('i', { style: `width:${Math.round(v / base * 100)}%` })), h('b', {}, pct(v)));
+  $('karma').className = `card karma k-${c.level}`;
+  $('karma').replaceChildren(
+    h('div', { class: 'karma-head' },
+      h('h3', {}, '이 교배의 업보'),
+      h('label', {}, '두 부모의 관계 ',
+        h('select', { onchange: (e) => { state.relation = e.target.value; renderKarma(); } },
+          Object.entries(RELATIONS).map(([k, r]) => h('option', { value: k, selected: state.relation === k }, r.name))))),
+    h('p', {}, h('b', {}, `근교계수 ${pct(F)}`), ' · ', KARMA_TEXT[c.level]),
+    h('ul', { class: 'bars' }, meter('예상 부화율', c.hatch, BASE_HATCH), meter('활력', c.vigor, 1), meter('숨은 결함 드러날 확률', c.hidden, 0.4)),
+    h('p', { class: 'muted' }, '근교계수는 실제 혈통에서 계산한 값(Wright)이고, 부화율·활력·결함 수치는 방향만 실제와 같은 게임 가정값입니다. 게임에서는 부화일·품평회에서 이 대가가 원인과 함께 되돌아옵니다.'));
+}
+
 function render() {
+  renderKarma();
   if (state.F.B[1] !== 'W') state.F.B = [state.F.B[0], 'W'];
   parentCard('M'); parentCard('F');
   const r = cross(state.M, state.F, { top: 12 });

@@ -389,3 +389,12 @@ ul.bars b { width: 44px; text-align: right; flex: none; }
 @media (max-width: 720px) { .lab-parents { grid-template-columns: 1fr; } .lab-x { justify-self: center; } }
 #traits { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 ul.bars li > .grow { white-space: nowrap; }
+
+/* 업보 (근교계수) */
+.karma { margin-top: 16px; border-left: 8px solid var(--line, #888); }
+.karma-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.karma-head h3 { margin: 0; }
+.karma.k-light { border-left-color: #c9b24a; }
+.karma.k-warn { border-left-color: #d9822b; }
+.karma.k-heavy { border-left-color: #c0392b; }
+.karma.k-heavy .pbar i { background: #c0392b; }
