@@ -335,3 +335,33 @@ table.breed-cmp td.thin { color: var(--muted-fg); }
 .chip.pick { --c: var(--ok); color: var(--ok); font-weight: 700; margin-left: 8px; }
 .vbar { display: inline-flex; align-items: center; gap: 6px; min-width: 120px; }
 .vbar i { display: inline-block; height: 8px; background: var(--youtube); min-width: 2px; max-width: 60px; flex: none; }
+
+/* 디지털 트윈 */
+ul.items li.off { opacity: .55; }
+ul.items li > .spr { width: 32px; height: 32px; flex: none; }
+.twin-title { font-size: 32px; margin: 12px 0 4px; }
+.yard { position: relative; height: 220px; margin: 16px var(--px) 24px; overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky1) 0 55%, var(--grass) 55% 100%);
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink); }
+.yard-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: var(--dirt); border-top: 4px solid var(--dirt2); }
+.yard-coop { position: absolute; left: 2%; bottom: 20px; width: 112px; height: 112px; }
+.yard-bird { position: absolute; bottom: 22px; margin-left: -20px; display: flex; flex-direction: column; align-items: center; animation: yard-walk 10s steps(40) infinite alternate; }
+@keyframes yard-walk { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+.yard-bird .spr { width: 40px; height: 40px; }
+.yard-bird.chick .spr { width: 26px; height: 26px; }
+.yard-bird span { font-size: 10px; line-height: 14px; padding: 0 4px; background: rgb(0 0 0 / .45); color: #fff; white-space: nowrap; order: -1; }
+.yard-empty { position: absolute; inset: 40% 0 auto; text-align: center; color: #3a2a3a; font-weight: 700; }
+.incu .bar { margin: 12px var(--px); }
+.bird-card .bird-pic { display: flex; justify-content: center; padding: 12px; background: var(--muted); margin-bottom: 8px; }
+.bird-card .bird-pic .spr { width: 72px; height: 72px; }
+.bird-card h3 { display: flex; align-items: center; gap: 8px; }
+.bird-card .chip { margin-left: auto; }
+.bird-card.sold, .bird-card.dead { opacity: .6; }
+.chip.rar-rare { --c: var(--game); color: var(--game); font-weight: 700; }
+.chip.rar-legendary { --c: var(--accent); color: var(--accent); font-weight: 700; }
+.bird-card.legendary { box-shadow: 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), -4px 0 0 0 var(--accent), 4px 0 0 0 var(--accent); }
+.proof { margin-top: 8px; color: var(--muted-fg); }
+.proof summary { cursor: pointer; }
+.proof code { display: block; word-break: break-all; font-size: 10px; margin: 4px 0; }
+.proof pre { font-size: 10px; line-height: 1.4; white-space: pre-wrap; margin: 0; background: var(--muted); padding: 8px; }
+@media (max-width: 640px) { .yard-coop { width: 72px; height: 72px; left: 1%; } }

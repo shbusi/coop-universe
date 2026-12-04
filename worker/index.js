@@ -4,6 +4,7 @@ import { onRequest as middleware } from '../functions/_middleware.js';
 import * as login from '../functions/api/login.js';
 import * as logout from '../functions/api/logout.js';
 import * as pub from '../functions/api/public.js';
+import * as twin from '../functions/api/twin.js';
 import * as config from '../functions/api/ops/config.js';
 import * as state from '../functions/api/ops/state.js';
 import * as vworld from '../functions/api/ops/vworld.js';
@@ -14,6 +15,7 @@ const ROUTES = {
   '/api/login': login,
   '/api/logout': logout,
   '/api/public': pub,
+  '/api/twin': twin,
   '/api/ops/config': config,
   '/api/ops/state': state,
   '/api/ops/vworld': vworld,

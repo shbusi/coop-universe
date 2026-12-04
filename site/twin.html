@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트윈 농장 — coop-universe</title>
+<meta name="description" content="실제 농장의 닭과 부화기를 그대로 옮긴 디지털 트윈 농장">
+<link rel="preload" href="/assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/px/hen.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img class="spr" src="/assets/px/hen.svg" alt="">coop-universe</a>
+  <nav class="top-actions">
+    <a class="btn outline sm" href="/">청사진</a>
+    <a class="btn sm" href="/api/twin">API</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="block">
+    <span class="eyebrow"><b>DIGITAL TWIN</b> · 실제 농장 실시간 반영</span>
+    <h1 class="twin-title">트윈 농장</h1>
+    <p class="lead">여기 있는 닭은 모두 실제로 농장에 사는 닭입니다. 실제 부화기에서 병아리가 나오면 이곳에도 태어나고, 같은 닭은 게임 속에서도 같은 무늬와 성격을 가집니다.</p>
+    <div class="yard" id="yard" aria-label="트윈 농장 마당">
+      <img class="spr yard-coop" src="/assets/px/coop.svg" alt="">
+      <div class="yard-ground"></div>
+    </div>
+    <div class="grid" id="twin-stats"></div>
+  </section>
+
+  <section class="block" id="incubator-wrap" hidden>
+    <h2 class="sec-title"><img class="spr" src="/assets/px/egg.svg" alt="">지금 부화기 안</h2>
+    <div class="grid" id="incubator"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec-title"><img class="spr" src="/assets/px/hen.svg" alt="">개체 도감</h2>
+    <p class="lead">특성은 출생 정보(품종 · 암수 · 부화일 · 배치)의 해시에서 정해집니다. 출생 증명 해시는 누구나 다시 계산해서 검증할 수 있습니다.</p>
+    <div class="grid" id="birds"></div>
+  </section>
+
+  <section class="block" id="events-wrap" hidden>
+    <h2 class="sec-title"><img class="spr" src="/assets/px/sprout.svg" alt="">농장 소식</h2>
+    <div class="card flush"><ul class="items" id="events"></ul></div>
+  </section>
+
+  <footer><span>데이터: <a href="/api/twin">/api/twin</a> (공개 · CORS 허용 · 1분 캐시)</span><a href="/">coop-universe 청사진</a></footer>
+</main>
+<script src="/assets/twin.js" type="module"></script>
+</body>
+</html>

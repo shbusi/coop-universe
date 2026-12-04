@@ -685,6 +685,34 @@ function renderReviews() {
   if (!S.reviews.length) $('reviews').append(empty('아직 평가가 없습니다.'));
 }
 
+// ---- 디지털 트윈 개체
+const SEX = { hen: '암', rooster: '수', unknown: '미확인' };
+const BIRD_ST = { alive: '사육 중', sold: '분양', dead: '폐사' };
+const ageDays = (d) => (d ? Math.max(0, Math.floor((Date.parse(today()) - Date.parse(d)) / 86400000)) : null);
+const stageName = (a) => (a == null ? '' : a < 35 ? '병아리' : a < 140 ? '중닭' : '성계');
+const batchLabel = (b) => `${b.setDate} ${b.breed} (${b.eggsSet ?? '?'}개)`;
+
+function renderBirds() {
+  const sel = $('bird-batch'), cur = sel.value;
+  sel.replaceChildren(h('option', { value: '' }, '배치 없음 (외부 입양)'),
+    ...[...S.batches].sort(byDateDesc('setDate')).map((b) => h('option', { value: b.id, selected: b.id === cur }, batchLabel(b))));
+  const list = [...S.birds].sort((a, b) => (a.status === 'alive' ? 0 : 1) - (b.status === 'alive' ? 0 : 1) || (b.hatchDate || '').localeCompare(a.hatchDate || ''));
+  $('birds').replaceChildren(...list.map((x) => {
+    const a = ageDays(x.hatchDate), batch = S.batches.find((b) => b.id === x.batchId);
+    return h('li', { class: x.status !== 'alive' ? 'off' : '' },
+      spr(a != null && a < 35 ? 'chick' : 'hen'),
+      h('span', { class: 'grow' }, h('b', {}, x.name || '(이름 없음)'), x.tag ? h('span', { class: 'muted' }, ` #${x.tag}`) : null,
+        ` · ${x.breed} · ${SEX[x.sex]}`,
+        h('div', { class: 'muted' }, [x.hatchDate ? `${x.hatchDate} 부화 · ${a}일령 ${stageName(a)}` : '부화일 미입력', batch ? `배치 ${batchLabel(batch)}` : null].filter(Boolean).join(' · '))),
+      h('select', { 'aria-label': '암수', onchange: (e) => { x.sex = e.target.value; save(); } },
+        Object.entries(SEX).map(([v, l]) => h('option', { value: v, selected: x.sex === v }, l))),
+      h('select', { 'aria-label': '상태', onchange: (e) => { x.status = e.target.value; save(); } },
+        Object.entries(BIRD_ST).map(([v, l]) => h('option', { value: v, selected: x.status === v }, l))),
+      pubToggle(x), del('birds', x));
+  }));
+  if (!S.birds.length) $('birds').append(empty('아직 등록한 개체가 없습니다.'));
+}
+
 // ---- 품종 평가: 시세 · 영상 · 부화율을 품종별로 모아 주력 품종 후보를 고른다
 const KIND = { chick: '병아리', grower: '중닭', adult: '성계', egg: '종란' };
 const DEFAULT_BREEDS = ['실키', '청계', '폴리쉬', '브라마', '세라마'];
@@ -760,7 +788,7 @@ function monthBreedViews(month) {
   return [...m].sort((a, b) => b[1].views - a[1].views);
 }
 
-function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderBreeds(); renderReviews(); }
+function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderBirds(); renderBreeds(); renderReviews(); }
 
 function onSubmit(formId, build) {
   $(formId).addEventListener('submit', (e) => {
@@ -783,6 +811,14 @@ onSubmit('f-prices', (d) => S.prices.push({ id: newId(), date: d.date, breed: no
   price: Math.max(0, +d.price), source: d.source.trim(), note: d.note }));
 onSubmit('f-videos', (d) => S.videos.push({ id: newId(), date: d.date, breed: normBreed(d.breed), title: d.title,
   views: d.views === '' ? null : Math.max(0, +d.views), subs: d.subs === '' ? null : Math.max(0, +d.subs) }));
+onSubmit('f-birds', (d) => S.birds.push({ id: newId(), batchId: d.batchId, breed: normBreed(d.breed), name: d.name.trim(), tag: d.tag.trim(),
+  sex: d.sex, hatchDate: d.hatchDate, status: 'alive', public: !!d.public, note: '' }));
+$('bird-batch').addEventListener('change', (e) => {
+  const b = S.batches.find((x) => x.id === e.target.value), f = $('f-birds');
+  if (!b) return;
+  f.breed.value = b.breed;
+  if (b.setDate) f.hatchDate.value = addDays(b.setDate, 21);
+});
 onSubmit('f-reviews', (d) => {
   S.reviews = S.reviews.filter((r) => r.month !== d.month); // 같은 달은 덮어쓴다
   S.reviews.push({ id: newId(), month: d.month, note: d.note,
