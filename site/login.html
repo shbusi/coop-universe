@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>운영자 로그인 — coop-universe</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" href="/assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/px/hen.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <div class="login-page">
   <form class="card login" id="f">
-    <a class="brand" href="/">coop-universe</a>
+    <div class="hero-mini"><img class="spr" src="/assets/px/coop.svg" alt=""><img class="spr" src="/assets/px/chick.svg" alt=""></div>
     <h1>운영자 로그인</h1>
     <p class="muted" style="margin:0 0 18px">운영 관리 화면은 본인만 볼 수 있습니다.</p>
     <input type="password" id="pw" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password" required autofocus>
     <div class="err" id="err" role="alert"></div>
-    <button>들어가기</button>
+    <button class="accent btn">▶ 들어가기</button>
     <a class="back" href="/">← 공개 페이지로 돌아가기</a>
   </form>
 </div>

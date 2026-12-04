@@ -1,4 +1,4 @@
-import { PILLARS, STATUS, h, pct, hatchStats, roadmapCard, stat, empty } from '/assets/common.js';
+import { ICONS, PILLARS, STATUS, h, pct, hatchStats, roadmapCard, stat, empty, spr, hearts } from '/assets/common.js';
 
 const $ = (id) => document.getElementById(id);
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD (로컬 시간)
@@ -43,20 +43,19 @@ function renderDash() {
   const done = S.roadmap.filter((r) => r.status === 'done').length;
 
   $('dash').replaceChildren(
-    stat(`${pct(done, S.roadmap.length)}%`, `로드맵 진행 (${done}/${S.roadmap.length})`),
-    stat(hs.set ? `${hs.rate}%` : '–', `누적 부화율 (${hs.hatched}/${hs.set})`),
-    stat(S.logs.filter((l) => l.date.slice(0, 7) === today().slice(0, 7)).length, '이번 달 일지'),
-    h('div', { class: 'card' }, h('h3', {}, '부화 대기 중'),
+    stat(`${pct(done, S.roadmap.length)}%`, `로드맵 진행 (${done}/${S.roadmap.length})`, 'sprout'),
+    stat(hs.set ? `${hs.rate}%` : '–', `누적 부화율 (${hs.hatched}/${hs.set})`, 'chick'),
+    stat(S.logs.filter((l) => l.date.slice(0, 7) === today().slice(0, 7)).length, '이번 달 일지', 'egg'),
+    h('div', { class: 'card' }, h('h3', {}, spr('egg'), '부화 대기 중'),
       pending.length ? h('ul', { class: 'items' }, pending.map((b) =>
         h('li', {}, h('span', { class: 'grow' }, `${b.breed} ${b.eggsSet ?? '?'}개`), h('span', { class: 'date' }, `예정 ${b.due}`))))
         : h('p', {}, '진행 중인 배치가 없습니다.')),
-    h('div', { class: 'card' }, h('h3', {}, '지금 진행 중'),
+    h('div', { class: 'card' }, h('h3', {}, spr('pad'), '지금 진행 중'),
       doing.length ? h('ul', { class: 'items' }, doing.map((r) => h('li', {}, pillarChip(r.pillar), h('span', { class: 'grow' }, r.title))))
         : h('p', {}, '진행 중으로 표시한 항목이 없습니다.')),
-    h('div', { class: 'card' }, h('h3', {}, latest ? `최근 평가 · ${latest.month}` : '최근 평가'),
-      latest ? Object.keys(PILLARS).map((p) => h('div', {},
-        h('div', { class: 'muted' }, `${PILLARS[p]} ${latest.scores[p] ?? '–'} / 5`),
-        h('div', { class: 'bar' }, h('b', { style: `width:${pct(latest.scores[p] ?? 0, 5)}%;background:var(--${p})` }))))
+    h('div', { class: 'card' }, h('h3', {}, spr('hen'), latest ? `최근 평가 · ${latest.month}` : '최근 평가'),
+      latest ? h('ul', { class: 'items' }, Object.keys(PILLARS).map((p) =>
+        h('li', {}, spr(ICONS[p]), h('span', { class: 'grow' }, PILLARS[p]), hearts(latest.scores[p]))))
         : h('p', {}, '아직 월간 평가가 없습니다.')),
   );
 }
@@ -93,7 +92,7 @@ function renderReviews() {
     h('span', { class: 'date' }, r.month),
     h('span', { class: 'grow' },
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, Object.keys(PILLARS).map((p) =>
-        h('span', { class: 'chip', style: `--c:var(--${p})` }, `${PILLARS[p]} ${r.scores[p] ?? '–'}`))),
+        h('span', { class: 'chip', style: `--c:var(--${p})` }, PILLARS[p], ' ', hearts(r.scores[p])))),
       r.note && h('div', { class: 'muted' }, r.note)),
     del('reviews', r))));
   if (!S.reviews.length) $('reviews').append(empty('아직 평가가 없습니다.'));

@@ -16,7 +16,7 @@ try {
 
   if (data.batches.length) {
     const s = hatchStats(data.batches);
-    $('hatch').append(stat(s.count, '부화 배치'), stat(s.set, '입란 수 (결과 확정분)'), stat(s.hatched, '부화 수'), stat(s.set ? `${s.rate}%` : '–', '부화율'));
+    $('hatch').append(stat(s.count, '부화 배치', 'coop'), stat(s.set, '입란 수 (결과 확정분)', 'egg'), stat(s.hatched, '부화 수', 'chick'), stat(s.set ? `${s.rate}%` : '–', '부화율', 'hen'));
     $('hatch-wrap').hidden = false;
   }
 

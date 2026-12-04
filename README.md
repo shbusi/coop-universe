@@ -9,12 +9,19 @@
 
 운영 화면에서 항목마다 **공개** 체크를 켜면 공개 페이지에 나타납니다. 월간 평가는 공개되지 않습니다.
 
+## 디자인
+
+도트아트 테마입니다. 스프라이트는 `tools/make_sprites.py` 의 문자 그리드로 정의하고 SVG 로 생성합니다
+(`python3 tools/make_sprites.py` → `site/assets/px/`). 글꼴은 [Galmuri](https://github.com/quiple/galmuri)(SIL OFL 1.1)를
+`site/assets/fonts/` 에 함께 배포합니다. 라이트/다크(밤 농장) 테마는 기기 설정을 따릅니다.
+
 ## 구조
 
 ```
 site/        정적 페이지 (공개 페이지, 로그인, 운영 화면)
 functions/   Cloudflare Pages Functions — 접근 제어 미들웨어와 API
 lib/         인증(auth.js), 데이터 검증·공개 필터(state.js)
+tools/       도트 스프라이트 생성기
 ```
 
 이 저장소는 공개 저장소이므로 운영 데이터는 git 에 넣지 않고 Cloudflare KV(`STATE`)에 저장합니다.
