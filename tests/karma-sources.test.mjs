@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEEDS, ETYMOLOGY, BRANCHES, seedFor } from '../site/game/karma-seeds.js';
+import { SEEDS, ETYMOLOGY, BRANCHES, seedFor } from '../content/karma-sources.js';
 
 test('모든 씨앗에 원문 · 한국어 · 출처 · 라이선스 · 쓰임새가 있다', () => {
   const ids = new Set();

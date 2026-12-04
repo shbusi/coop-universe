@@ -148,15 +148,18 @@ export function cross(fatherG, motherG, { top = 12 } = {}) {
   }
   combos.sort((a, b) => b.p - a.p);
 
-  const notes = [];
+  const notes = [], noteCodes = []; // notes: 한국어 문장, noteCodes: 다국어 표시용 { code, ...값 }
   const colorM = traits.color.M.map((x) => x.label), colorF = traits.color.F.map((x) => x.label);
   if (colorM.length === 1 && colorF.length === 1 && colorM[0] !== colorF[0])
+    noteCodes.push({ code: 'sexlink', M: colorM[0], F: colorF[0] }),
     notes.push(`성 감별 교배: 수평아리는 모두 '${colorM[0]}', 암평아리는 모두 '${colorF[0]}' — 부화 직후 깃털 색으로 암수를 구별할 수 있습니다.`);
   const ff = traits.frizzle.all.find((x) => x.label.startsWith('심한'));
+  if (ff) noteCodes.push({ code: 'ff', p: ff.p });
   if (ff) notes.push(`⚠️ 새끼의 ${Math.round(ff.p * 100)}% 가 F/F (심한 곱슬)입니다. 깃털이 약해 체온 유지가 어려우므로, 곱슬끼리 교배하지 않는 것이 좋습니다 (복지).`);
   const big = traits.crest.all.find((x) => x.label === '큰 관모');
+  if (big && big.p > 0) noteCodes.push({ code: 'bigcrest' });
   if (big && big.p > 0) notes.push('큰 관모 개체는 시야가 가려지고 머리뼈가 약할 수 있어 관리가 필요합니다.');
-  return { traits, combos: combos.slice(0, top), notes, father, mother };
+  return { traits, combos: combos.slice(0, top), notes, noteCodes, father, mother };
 }
 
 export { ORDER as LOCUS_ORDER, DEFAULT as DEFAULT_GENOTYPE };

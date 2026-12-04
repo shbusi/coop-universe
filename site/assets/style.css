@@ -399,10 +399,22 @@ ul.bars li > .grow { white-space: nowrap; }
 .karma.k-heavy { border-left-color: #c0392b; }
 .karma.k-heavy .pbar i { background: #c0392b; }
 
-/* 고문헌 씨앗 */
-.seed { margin: 12px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: rgba(0,0,0,.03); }
-.seed p { margin: 0 0 6px; }
-.seed .orig { font-style: italic; color: var(--muted-fg); font-size: .92em; word-break: break-word; }
-.seed cite { font-style: normal; font-size: .85em; }
-.seeds { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.small { font-size: .8em; }
+/* 공기처럼 남는 한 줄 */
+.karma .echo { margin: 12px 0 4px; font-style: italic; color: var(--fg); opacity: .8; }
+/* 언어 선택 */
+.lang-switch { font: inherit; font-size: 13px; padding: 4px 6px; border: 3px solid var(--fg, #2b2231); background: var(--bg, #fff8ec); }
+[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+/* 후원 */
+.tiers { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.tier { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; justify-content: flex-start; text-align: left; font: inherit; cursor: pointer; background: var(--card); color: var(--fg); white-space: normal; padding: 16px; min-height: 0; }
+.tier .spr { width: 32px; height: 32px; }
+.tier .amount { font-size: 22px; font-weight: 700; }
+.tier.on { outline: 4px solid var(--accent); }
+.pay-box { margin-top: 12px; max-width: 480px; }
+#pay-status.ok { color: #2e7d32; font-weight: 700; }
+#pay-status.err { color: #c0392b; }
+.chip.sandbox { display: inline-block; background: #fff3c4; }
+.items.plain li { display: block; }
+.legal { max-width: 760px; } .legal h2 { margin-top: 24px; } .legal p, .legal li { line-height: 1.7; }
+/* 갈무리에 없는 간체자: 중국어는 시스템 중문 글꼴로 */
+html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; }
