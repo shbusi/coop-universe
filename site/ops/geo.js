@@ -153,6 +153,7 @@ export async function landTrades(lawd, months) {
   const r = await fetch(`/api/ops/landtrade?lawd=${lawd}&months=${months}`);
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`);
+  body.rows.sampleKeys = body.sampleKeys;
   return body.rows;
 }
 

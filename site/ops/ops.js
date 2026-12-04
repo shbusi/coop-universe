@@ -236,7 +236,9 @@ function renderMarket() {
   for (const t of rows) (groups[`${t.umd}|${t.jimok}`] ||= []).push(t.perPyeong);
   const list = Object.entries(groups).map(([k, v]) => ({ k, n: v.length, med: geo.median(v), min: Math.min(...v), max: Math.max(...v) }))
     .sort((a, b) => b.n - a.n).slice(0, 40);
+  const unparsed = trades.length && !trades.some((t) => t.perPyeong);
   $('market-out').replaceChildren(
+    unparsed ? h('p', { class: 'warn' }, `거래 ${trades.length}건을 받았지만 금액·면적 필드를 인식하지 못했습니다. 받은 필드: ${(trades.sampleKeys || []).join(', ')}`) : null,
     h('p', { class: 'muted' }, `${tradesLawd} · 거래 ${trades.length}건 (지분 거래 제외 ${rows.length}건) · 단위: 평당`),
     list.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'cmp' },
       h('thead', {}, h('tr', {}, ['읍·면·동', '지목', '건수', '중간값', '최저', '최고'].map((t) => h('th', {}, t)))),
