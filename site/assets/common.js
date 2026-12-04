@@ -26,8 +26,11 @@ export function hatchStats(batches) {
 export function roadmapCard(pillar, items, renderItem) {
   const done = items.filter((r) => r.status === 'done').length;
   return h('div', { class: 'card pillar', style: `--c:var(--${pillar})` },
-    h('h3', {}, PILLARS[pillar]),
-    h('div', { class: 'muted' }, `${done} / ${items.length} 완료`),
-    h('div', { class: 'bar' }, h('b', { style: `width:${pct(done, items.length)}%` })),
-    h('ul', { class: 'items' }, items.map(renderItem)));
+    h('h3', {}, PILLARS[pillar], h('span', { class: 'muted', style: 'margin-left:auto;font-weight:400' }, `${done}/${items.length}`)),
+    h('div', { class: 'bar' }, h('b', { style: `width:${pct(done, items.length)}%;background:var(--${pillar})` })),
+    h('ul', { class: 'items' }, items.length ? items.map(renderItem) : empty('항목 없음')));
 }
+
+export const stat = (value, label) =>
+  h('div', { class: 'card' }, h('div', { class: 'stat-label' }, label), h('div', { class: 'stat' }, value));
+export const empty = (text) => h('li', { class: 'empty' }, text);

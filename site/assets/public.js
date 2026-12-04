@@ -1,4 +1,4 @@
-import { PILLARS, STATUS, h, hatchStats, roadmapCard } from './common.js';
+import { PILLARS, STATUS, h, hatchStats, roadmapCard, stat } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,7 +16,6 @@ try {
 
   if (data.batches.length) {
     const s = hatchStats(data.batches);
-    const stat = (n, label) => h('div', { class: 'card' }, h('div', { class: 'stat' }, n), h('div', { class: 'muted' }, label));
     $('hatch').append(stat(s.count, '부화 배치'), stat(s.set, '입란 수 (결과 확정분)'), stat(s.hatched, '부화 수'), stat(s.set ? `${s.rate}%` : '–', '부화율'));
     $('hatch-wrap').hidden = false;
   }
@@ -24,7 +23,7 @@ try {
   if (data.logs.length) {
     const logs = [...data.logs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
     $('logs').append(...logs.map((l) => h('li', {},
-      h('span', { class: 'muted' }, l.date),
+      h('span', { class: 'date' }, l.date),
       h('span', { class: 'chip', style: `--c:var(--${l.pillar})` }, PILLARS[l.pillar]),
       h('span', { class: 'grow' }, l.text))));
     $('logs-wrap').hidden = false;

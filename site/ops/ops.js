@@ -1,4 +1,4 @@
-import { PILLARS, STATUS, h, pct, hatchStats, roadmapCard } from '/assets/common.js';
+import { PILLARS, STATUS, h, pct, hatchStats, roadmapCard, stat, empty } from '/assets/common.js';
 
 const $ = (id) => document.getElementById(id);
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD (로컬 시간)
@@ -22,13 +22,14 @@ function save() {
   const snapshot = JSON.stringify(S);
   queue = queue.then(async () => {
     try { await api('PUT', JSON.parse(snapshot)); $('save-status').textContent = '저장됨'; }
-    catch (e) { $('save-status').textContent = `저장 실패: ${e.message}`; }
+    catch (e) { $('save-status').textContent = `저장 실패: ${e.message}`; $('save-status').classList.add('fail'); return; }
+    $('save-status').classList.remove('fail');
   });
 }
 
 const pubToggle = (item) => h('label', { class: 'pub' },
   h('input', { type: 'checkbox', checked: item.public, onchange: (e) => { item.public = e.target.checked; save(); } }), '공개');
-const del = (list, item) => h('button', { class: 'ghost', title: '삭제',
+const del = (list, item) => h('button', { class: 'ghost', title: '삭제', 'aria-label': '삭제',
   onclick: () => { if (confirm('삭제할까요?')) { S[list] = S[list].filter((x) => x !== item); save(); } } }, '✕');
 const pillarChip = (p) => h('span', { class: 'chip', style: `--c:var(--${p})` }, PILLARS[p]);
 const byDateDesc = (key) => (a, b) => b[key].localeCompare(a[key]);
@@ -40,7 +41,6 @@ function renderDash() {
   const latest = [...S.reviews].sort(byDateDesc('month'))[0];
   const doing = S.roadmap.filter((r) => r.status === 'doing');
   const done = S.roadmap.filter((r) => r.status === 'done').length;
-  const stat = (n, label) => h('div', { class: 'card' }, h('div', { class: 'stat' }, n), h('div', { class: 'muted' }, label));
 
   $('dash').replaceChildren(
     stat(`${pct(done, S.roadmap.length)}%`, `로드맵 진행 (${done}/${S.roadmap.length})`),
@@ -48,7 +48,7 @@ function renderDash() {
     stat(S.logs.filter((l) => l.date.slice(0, 7) === today().slice(0, 7)).length, '이번 달 일지'),
     h('div', { class: 'card' }, h('h3', {}, '부화 대기 중'),
       pending.length ? h('ul', { class: 'items' }, pending.map((b) =>
-        h('li', {}, h('span', { class: 'grow' }, `${b.breed} ${b.eggsSet ?? '?'}개`), h('span', { class: 'muted' }, `예정 ${b.due}`))))
+        h('li', {}, h('span', { class: 'grow' }, `${b.breed} ${b.eggsSet ?? '?'}개`), h('span', { class: 'date' }, `예정 ${b.due}`))))
         : h('p', {}, '진행 중인 배치가 없습니다.')),
     h('div', { class: 'card' }, h('h3', {}, '지금 진행 중'),
       doing.length ? h('ul', { class: 'items' }, doing.map((r) => h('li', {}, pillarChip(r.pillar), h('span', { class: 'grow' }, r.title))))
@@ -72,30 +72,31 @@ function renderRoadmap() {
 
 function renderLogs() {
   $('logs').replaceChildren(...[...S.logs].sort(byDateDesc('date')).map((l) => h('li', {},
-    h('span', { class: 'muted' }, l.date), pillarChip(l.pillar), h('span', { class: 'grow' }, l.text), pubToggle(l), del('logs', l))));
-  if (!S.logs.length) $('logs').append(h('li', { class: 'muted' }, '아직 기록이 없습니다.'));
+    h('span', { class: 'date' }, l.date), pillarChip(l.pillar), h('span', { class: 'grow' }, l.text), pubToggle(l), del('logs', l))));
+  if (!S.logs.length) $('logs').append(empty('아직 기록이 없습니다.'));
 }
 
 function renderBatches() {
-  const numInput = (b, key, placeholder) => h('input', { type: 'number', min: 0, value: b[key] ?? '', placeholder, style: 'width:84px',
+  const numInput = (b, key, placeholder) => h('input', { type: 'number', min: 0, value: b[key] ?? '', placeholder, 'aria-label': placeholder,
     onchange: (e) => { b[key] = e.target.value === '' ? null : +e.target.value; save(); } });
   $('batches').replaceChildren(...[...S.batches].sort(byDateDesc('setDate')).map((b) => h('li', {},
     h('span', { class: 'grow' }, h('b', {}, b.breed), ` · 입란 ${b.setDate} · ${b.eggsSet ?? '?'}개`,
       h('div', { class: 'muted' }, b.hatched != null
         ? `부화율 ${pct(b.hatched, b.eggsSet)}%` + (b.fertile ? ` (유정란 대비 ${pct(b.hatched, b.fertile)}%)` : '')
         : `부화 예정 ${addDays(b.setDate, 21)}`)),
-    numInput(b, 'fertile', '유정란'), numInput(b, 'hatched', '부화'), pubToggle(b), del('batches', b))));
-  if (!S.batches.length) $('batches').append(h('li', { class: 'muted' }, '아직 배치가 없습니다.'));
+    h('span', { class: 'batch-inputs' }, numInput(b, 'fertile', '유정란'), numInput(b, 'hatched', '부화')), pubToggle(b), del('batches', b))));
+  if (!S.batches.length) $('batches').append(empty('아직 배치가 없습니다.'));
 }
 
 function renderReviews() {
   $('reviews').replaceChildren(...[...S.reviews].sort(byDateDesc('month')).map((r) => h('li', {},
-    h('b', {}, r.month),
+    h('span', { class: 'date' }, r.month),
     h('span', { class: 'grow' },
-      h('div', {}, Object.keys(PILLARS).map((p) => [pillarChip(p), ` ${r.scores[p] ?? '–'}  `])),
+      h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, Object.keys(PILLARS).map((p) =>
+        h('span', { class: 'chip', style: `--c:var(--${p})` }, `${PILLARS[p]} ${r.scores[p] ?? '–'}`))),
       r.note && h('div', { class: 'muted' }, r.note)),
     del('reviews', r))));
-  if (!S.reviews.length) $('reviews').append(h('li', { class: 'muted' }, '아직 평가가 없습니다.'));
+  if (!S.reviews.length) $('reviews').append(empty('아직 평가가 없습니다.'));
 }
 
 function render() { renderDash(); renderRoadmap(); renderLogs(); renderBatches(); renderReviews(); }
