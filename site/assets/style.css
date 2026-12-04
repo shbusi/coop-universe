@@ -468,3 +468,18 @@ html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { 
 .poll .ok { color: var(--ok); }
 .adopted { margin: 0; color: var(--accent); } .adopted .spr { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 .small { font-size: 11px; }
+
+/* 시즌 종목 */
+.event { margin-bottom: 16px; }
+.event-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+.event-head h2 { margin: 0; }
+.phase { font-size: .85em; padding: 2px 8px; border: 2px solid currentColor; }
+.phase.live { color: var(--accent); }
+.phase.done { color: var(--ok); }
+.podium li, .cup li { display: flex; gap: 8px; align-items: center; }
+.podium .rank, .cup .rank { min-width: 2em; text-align: center; }
+.podium .team { font-size: .85em; opacity: .8; }
+.podium li.win b { color: var(--accent); }
+.podium li.mine, .cup li.mine { outline: 2px solid var(--accent); }
+.event .rules { margin: 8px 0; }
+.event-links { display: flex; gap: 8px; flex-wrap: wrap; }

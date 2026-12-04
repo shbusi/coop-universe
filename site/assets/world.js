@@ -179,4 +179,12 @@ fetch('/api/community').then((r) => r.json()).then((c) => {
     : h('p', { class: 'muted' }, t('comm.sharpNone')));
 }).catch(() => {});
 
+fetch('/api/events').then((r) => r.json()).then((d) => {
+  const mine = getTeam();
+  $('cup').replaceChildren(d.cup?.length
+    ? h('ol', { class: 'items cup' }, d.cup.slice(0, 10).map((c, i) => h('li', { class: c.state === mine ? 'mine' : '' }, h('span', { class: 'rank' }, String(i + 1)),
+        h('span', { class: 'grow' }, usName(c.state)), h('b', {}, t('ev.cupRow', { p: c.points })))))
+    : h('p', { class: 'muted' }, t('ev.cupNone')));
+}).catch(() => {});
+
 selectRegion();

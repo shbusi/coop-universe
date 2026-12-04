@@ -1,7 +1,7 @@
 const D = { 블랙: 'itim', 블루: 'asul', 스플래시: 'splash', 라벤더: 'lavender' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Home', world: 'Tahanan ng kulungan', lab: 'Breeding Lab', twin: 'Twin Farm', support: 'Suportahan kami', language: 'Wika' },
+  nav: { home: 'Home', world: 'Tahanan ng kulungan', lab: 'Breeding Lab', twin: 'Twin Farm', events: 'Paligsahan', support: 'Suportahan kami', language: 'Wika' },
   footer: { terms: 'Mga Tuntunin', privacy: 'Privacy', blueprint: 'Blueprint ng proyekto (Korean)', font: 'Font: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — magpalahi ng buhay na lahi, nang sama-sama', homeDesc: 'Isang community breeding game na batay sa tunay na genetics ng manok.',
@@ -198,5 +198,25 @@ export default {
     dHook: 'Bumoto kayo. Ito ang nangyari.', dReveal: '{w}: {p} ng {n} boto', dTop: 'Karamihan ng mga botong iyon ay mula sa {s}.', dDone: 'Ginawa namin ito sa totoong bukid.', dSoon: 'Malapit nang gawin sa totoong bukid.',
     gCrowd: '{n} sa inyo ang humula. Karamihan ay {mode}.', gExact: '{p} lang ang tumpak.', gSharp: 'Pinakatumpak na estado: {s}.',
     chYou: 'Mga desisyon ninyo', titleAsk: 'Ikaw ang magpapasya: {q}', titleDecided: 'Bumoto kayo. Ito ang nangyari.',
+  },
+  ev: {
+    meta: 'Mga paligsahan ng season — coop-universe', eyebrow: 'MGA PALIGSAHAN · TOTOONG MANOK', title: 'Mga paligsahan ng season',
+    lead: 'Apat na paligsahan sa aming totoong bukid, at walang sabong kailanman. Naglalaban ang mga inahin at tandang sa pangingitlog, pagtilaok, agility course at show. Bawat manok ay kumakatawan sa isang team ng estado.',
+    names: { laying: 'Paligsahan sa Pangingitlog', crowing: 'Paligsahan sa Pagtilaok', agility: 'Agility Course', show: 'Best in Show' },
+    how: { laying: 'Itlog bawat araw sa buong paligsahan, para patas kahit mas kaunti ang araw ng ibang manok.', crowing: 'Natural na tilaok sa parehong 30 minuto ng umaga. Walang nanunukso.',
+      agility: 'Oras para matapos ang course, sa segundo. Pinakamababa ang panalo.', show: 'Hinuhusgahan sa hugis, balahibo, kalusugan at ugali, 25 puntos bawat isa.' },
+    units: { laying: '{v} itlog/araw', crowing: '{v} tilaok', agility: '{v} s', show: '{v} pts' },
+    rulesTitle: 'Mga patakaran sa kapakanan',
+    rules: { light16: 'Hindi hihigit sa 16 oras na liwanag bawat araw.', noForce: 'Walang sapilitang molting at walang daya sa pagkain.', restFirst: 'Nagpapahinga ang manok na mukhang may sakit, at may entry point pa rin ang team nito.',
+      noProvoke: 'Walang ibang tandang, salamin o tunog para manukso.', natural: 'Binibilang mula sa recording ng karaniwang umaga.',
+      treatsOnly: 'Tinuturuan lang gamit ang papuri at pagkain.', threeTries: 'Hanggang 3 takbo lang bawat araw.', optOut: 'Hindi kailanman pinipilit ang manok na ayaw tumakbo.',
+      healthFirst: 'Isang-kapat ng puntos ang kalusugan.', noBathStress: 'Walang show bath o paghawak na nakaka-stress sa manok.' },
+    phase: { soon: 'Magsisimula sa {date}', live: 'Live hanggang {date}', judging: 'Malapit na ang resulta', done: 'Huling resulta' },
+    entrants: 'Mga kalahok', noResult: 'wala pang resulta', team: 'Team {s}', watch: 'Panoorin ang totoong video', predict: 'Piliin ang mananalo',
+    cup: 'State Cup', cupLead: '10, 6 at 4 puntos sa top three ng bawat paligsahan, dagdag 1 puntos sa bawat manok na sumali, kahit nagpahinga.',
+    cupNone: 'Wala pang natatapos na paligsahan.', cupRow: '{p} pts', golds: '🏆×{g}', none: 'Wala pang nakatakdang paligsahan.',
+    oHook: '{n} manok. {k} estado. Isang {e}.', oAsk: 'Sino ang mananalo? Piliin ang manok mo sa {url}',
+    rHook: '{e}: ang resulta.', rWin: 'Panalo: {name} para sa {s}.', rCup: 'State Cup: nangunguna ang {s} sa {p} puntos.',
+    titleOpen: '{e}: {n} manok, {k} estado. Sino ang mananalo?', titleResult: 'Resulta ng {e}: panalo ang {s}', chEvents: 'Mga paligsahan ng season',
   },
 };

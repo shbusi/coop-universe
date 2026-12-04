@@ -1,6 +1,6 @@
 const same = (arr) => Object.fromEntries(arr.map((x) => [x, x]));
 export default {
-  nav: { home: '홈', world: '닭장 위치', lab: '교배 실험실', twin: '트윈 농장', support: '후원하기', language: '언어' },
+  nav: { home: '홈', world: '닭장 위치', lab: '교배 실험실', twin: '트윈 농장', events: '종목', support: '후원하기', language: '언어' },
   footer: { terms: '이용약관', privacy: '개인정보 처리방침', blueprint: '프로젝트 청사진', font: '글꼴: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — 함께 키우는 살아 있는 혈통', homeDesc: '실제 닭 유전 규칙으로 만든 커뮤니티 육종 게임',
@@ -164,5 +164,25 @@ export default {
     dHook: '여러분이 투표했다. 그 결과', dReveal: '{w}: {n}표 중 {p}', dTop: '그 표는 {s}에서 가장 많이 왔다', dDone: '실제 농장에서 그대로 했다', dSoon: '곧 실제 농장에서 한다',
     gCrowd: '{n}명이 예상했다. 가장 많은 예상은 {mode}마리', gExact: '정확히 맞힌 사람은 {p}', gSharp: '가장 잘 맞힌 주: {s}',
     chYou: '여러분의 결정', titleAsk: '당신이 정한다: {q}', titleDecided: '여러분이 투표했다. 그 결과',
+  },
+  ev: {
+    meta: '시즌 종목 — coop-universe', eyebrow: '시즌 종목 · 실제 닭', title: '시즌 종목',
+    lead: '실제 농장에서 여는 네 가지 대회예요. 싸움은 절대 없어요. 암탉과 수탉이 산란 · 울음 · 장애물 코스 · 품평회로 겨루고, 닭마다 한 주(州) 팀을 대표해요.',
+    names: { laying: '산란 대회', crowing: '울음 대회', agility: '장애물 코스', show: '베스트 인 쇼' },
+    how: { laying: '대회 기간의 하루 평균 알 수로 겨뤄요. 출전 일수가 적은 닭도 공정하게 비교돼요.', crowing: '같은 아침 30분 동안 자연스럽게 운 횟수예요. 아무도 자극하지 않아요.',
+      agility: '코스를 끝낸 시간(초). 가장 빠른 닭이 이겨요.', show: '체형 · 깃털 · 건강 · 기질을 각 25점으로 심사해요.' },
+    units: { laying: '하루 {v}개', crowing: '{v}번', agility: '{v}초', show: '{v}점' },
+    rulesTitle: '복지 규칙',
+    rules: { light16: '하루 조명은 16시간을 넘지 않아요.', noForce: '강제 환우나 사료 조작은 하지 않아요.', restFirst: '아파 보이면 쉬어요. 그래도 그 팀의 출전 점수는 그대로예요.',
+      noProvoke: '다른 수탉 · 거울 · 소리로 자극하지 않아요.', natural: '평범한 아침을 녹화해서 세요.',
+      treatsOnly: '칭찬과 간식으로만 가르쳐요.', threeTries: '하루 최대 3번만 달려요.', optOut: '달리기 싫어하는 닭은 절대 억지로 시키지 않아요.',
+      healthFirst: '건강이 점수의 4분의 1이에요.', noBathStress: '대회용 목욕이나 스트레스 주는 손질은 하지 않아요.' },
+    phase: { soon: '{date} 시작', live: '{date}까지 진행 중', judging: '곧 결과 발표', done: '최종 결과' },
+    entrants: '출전 닭', noResult: '아직 기록 없음', team: '{s} 팀', watch: '실제 영상 보기', predict: '우승 예상하기',
+    cup: '주 컵', cupLead: '종목마다 1 · 2 · 3위에 10 · 6 · 4점, 출전한 닭마다 1점 (쉬어도 1점).',
+    cupNone: '아직 끝난 종목이 없어요.', cupRow: '{p}점', golds: '🏆×{g}', none: '아직 예정된 종목이 없어요.',
+    oHook: '닭 {n}마리. {k}개 주. {e}', oAsk: '누가 이길까? {url}에서 골라 주세요',
+    rHook: '{e}: 결과 발표', rWin: '우승: {s} 대표 {name}', rCup: '주 컵: {s}가 {p}점으로 선두',
+    titleOpen: '{e}: 닭 {n}마리, {k}개 주. 누가 이길까?', titleResult: '{e} 결과: {s} 우승', chEvents: '시즌 종목',
   },
 };

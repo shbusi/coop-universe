@@ -5,6 +5,7 @@ import { BASE_HATCH } from './pedigree.js';
 import { REGIONS } from './regions.js';
 import { STATE_BREEDS } from './states.js';
 import { daylight, layFactor } from './sky.js';
+import { ranking, stateCup } from './events.js';
 
 const DAY = 86400000;
 const addDays = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
@@ -25,7 +26,7 @@ export function isoWeek(date) {
 const beat = (scene, key, params = {}, dur = 2, extra = {}) => ({ scene, key, params, dur, ...extra });
 
 /** 이번 주(to 포함 7일)에 일어난 일과 아직 열려 있는 고리 */
-export function moments(view, { to = view.today, days = 7, community = null } = {}) {
+export function moments(view, { to = view.today, days = 7, community = null, events = null } = {}) {
   const from = addDays(to, -(days - 1));
   const inWin = (d) => d && d >= from && d <= to;
   const setCount = new Map(view.events.filter((e) => e.type === 'set').map((e) => [e.batch, e.count]));
@@ -54,9 +55,16 @@ export function moments(view, { to = view.today, days = 7, community = null } = 
     const end = p.doneAt || p.closes;
     if (p.phase !== 'open' && p.winner && p.tally.counts && end >= from && end <= to) out.push({ kind: 'decided', id: `decided-${p.id}`, date: end, poll: p });
   }
+  // 시즌 종목: 이번 주에 시작한 종목(누가 이길까?) · 이번 주에 발표한 결과 (주 컵 포함)
+  const evs = events?.events || [];
+  for (const ev of evs) {
+    if (ev.status !== 'done' && ev.opens >= from && ev.opens <= to) out.push({ kind: 'evopen', id: `event-open-${ev.id}`, date: ev.opens, ev, birds: view.birds });
+    const end = ev.doneAt || ev.closes;
+    if (ev.status === 'done' && end >= from && end <= to) out.push({ kind: 'evresult', id: `event-result-${ev.id}`, date: end, ev, birds: view.birds, cup: events.cup || stateCup(evs) });
+  }
   // 아직 열린 고리: 다음 부화
   const next = [...view.incubating].sort((a, b) => a.due.localeCompare(b.due))[0] || null;
-  const rank = { decided: 0, rare: 1, hatch: 2, ask: 3, candle: 4, count: 5 };
+  const rank = { evresult: 0, decided: 1, rare: 2, hatch: 3, evopen: 4, ask: 5, candle: 6, count: 7 };
   out.sort((a, b) => rank[a.kind] - rank[b.kind] || (b.odds || 0) - (a.odds || 0));
   return { from, to, list: out, next };
 }
@@ -98,6 +106,28 @@ export function shortPlan(m, next) {
       beat('fact', p.status === 'done' ? 'comm.dDone' : 'comm.dSoon', {}, 3),
       nextBeat(next, 3)];
     title = { key: 'comm.titleDecided', params: {} };
+  } else if (m.kind === 'evopen' || m.kind === 'evresult') {
+    const ev = m.ev, e = { key: `ev.names.${ev.type}` };
+    const bird = (id) => m.birds.find((b) => b.id === id);
+    const rows = ranking(ev).map((r) => ({ name: bird(r.bird)?.name || bird(r.bird)?.breed || 'Bird', state: r.state, stateName: nameOf(r.state), rank: r.rank, value: r.value, type: ev.type }));
+    const k = new Set(ev.entrants.map((x) => x.state)).size;
+    if (m.kind === 'evopen') {
+      beats = [beat('hook', 'ev.oHook', { n: ev.entrants.length, k, e }, 3),
+        beat('podium', 'ev.oHook', { n: ev.entrants.length, k, e }, 5, { rows: rows.slice(0, 8), reveal: false }),
+        beat('fact', `ev.how.${ev.type}`, {}, 4),
+        beat('fact', `ev.rules.${ev.type === 'agility' ? 'optOut' : ev.type === 'crowing' ? 'noProvoke' : 'restFirst'}`, {}, 3),
+        beat('ask', 'ev.oAsk', {}, 4)];
+      title = { key: 'ev.titleOpen', params: { e, n: ev.entrants.length, k } };
+    } else {
+      const win = rows.find((r) => r.rank === 1);
+      const lead = m.cup[0];
+      beats = [beat('hook', 'ev.rHook', { e }, 3),
+        beat('podium', 'ev.rHook', { e }, 6, { rows: rows.filter((r) => r.rank).slice(0, 3), reveal: true }),
+        ...(win ? [beat('fact', 'ev.rWin', { name: win.name, s: win.stateName }, 3.5)] : []),
+        ...(lead ? [beat('fact', 'ev.rCup', { s: nameOf(lead.state), p: lead.points }, 3.5)] : []),
+        beat('ask', 'states.vAsk', {}, 3)];
+      title = { key: 'ev.titleResult', params: { e, s: win?.stateName || '' } };
+    }
   } else if (m.kind === 'rare') {
     const tr = m.bird.traits;
     beats = [beat('hook', 'story.rareHook', { n: m.odds }, 2.5, { egg: true }),
@@ -131,11 +161,14 @@ export function weeklyPlan(view, mo = moments(view), st = null) {
   ch('story.chFarm', [beat('stats', 'story.farmLine', { a: s.birdsAlive, b: Object.keys(s.byBreed).length, r: s.hatchRate == null ? '–' : `${s.hatchRate}%` }, 8, { stats: s }),
     ...view.birds.filter((b) => b.status === 'alive').slice(0, 6).map((b) => beat('bird', 'story.birdLine', { name: b.name || '', breed: b.breed, pattern: b.traits.pattern, temper: b.traits.temper }, 3, { bird: b }))]);
   if (view.incubating.length) ch('story.chIncubator', view.incubating.map((b) => beat('incubator', 'story.incuLine', { n: b.eggsSet ?? '?', day: b.day, of: b.of, due: b.due }, 10, { batch: b })));
+  const evm = mo.list.filter((m) => m.kind === 'evopen' || m.kind === 'evresult');
   const yours = mo.list.filter((m) => m.kind === 'decided' || m.kind === 'ask');
-  const others = mo.list.filter((m) => !yours.includes(m));
+  const others = mo.list.filter((m) => !yours.includes(m) && !evm.includes(m));
   const body = (list) => list.flatMap((m) => shortPlan(m, null).beats.filter((b) => b.scene !== 'loop')).map((b) => ({ ...b, dur: b.dur + 1.5 }));
   if (others.length) ch('story.chMoments', body(others));
   // 결과를 먼저, 이번 주 질문을 나중에 (다음 영상으로 이어지는 고리)
+  // 종목: 결과 먼저, 새로 시작한 종목은 뒤에 (누가 이길지는 다음 주에)
+  if (evm.length) ch('ev.chEvents', body([...evm].sort((a, b) => (a.kind === 'evopen') - (b.kind === 'evopen'))));
   if (yours.length) ch('comm.chYou', body([...yours].sort((a, b) => (a.kind === 'ask') - (b.kind === 'ask'))));
   if (st && st.total > 0) {
     const [a, b] = st.rivalry || [];
@@ -207,7 +240,7 @@ export function stateShorts(st, week) {
 
 /** 이번 주에 만들 에피소드 전부. opts.states: /api/states 응답 (있으면 주 대항 숏폼 · 롱폼 챕터 추가) */
 export function episodes(view, opts = {}) {
-  const mo = moments(view, { ...opts, community: opts.community || view.community || null });
+  const mo = moments(view, { ...opts, community: opts.community || view.community || null, events: opts.events || view.seasonEvents || null });
   const week = isoWeek(mo.to);
   const shorts = mo.list.map((m) => shortPlan(m, mo.next));
   if (opts.states) shorts.push(...stateShorts(opts.states, week));

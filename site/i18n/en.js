@@ -1,7 +1,7 @@
 const D = { 블랙: 'black', 블루: 'blue', 스플래시: 'splash', 라벤더: 'lavender' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Home', world: 'Coop home', lab: 'Breeding Lab', twin: 'Twin Farm', support: 'Back us', language: 'Language' },
+  nav: { home: 'Home', world: 'Coop home', lab: 'Breeding Lab', twin: 'Twin Farm', events: 'Events', support: 'Back us', language: 'Language' },
   footer: { terms: 'Terms', privacy: 'Privacy', blueprint: 'Project blueprint (Korean)', font: 'Font: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — breed a living lineage, together',
@@ -204,5 +204,25 @@ export default {
     dHook: 'You voted. Here is what happened.', dReveal: '{w}: {p} of {n} votes', dTop: 'Most of those votes came from {s}.', dDone: 'We did it on the real farm.', dSoon: 'Coming up on the real farm.',
     gCrowd: '{n} of you guessed. Most said {mode}.', gExact: 'Only {p} got it exactly.', gSharp: 'Sharpest state: {s}.',
     chYou: 'Your decisions', titleAsk: 'You decide: {q}', titleDecided: 'You voted. Here is what happened.',
+  },
+  ev: {
+    meta: 'Season events — coop-universe', eyebrow: 'SEASON EVENTS · REAL BIRDS', title: 'Season events',
+    lead: 'Four contests on our real farm, and never a fight. Hens and roosters compete on laying, crowing, an agility course and a show. Each bird represents a state team.',
+    names: { laying: 'Egg-Laying Contest', crowing: 'Crowing Contest', agility: 'Agility Course', show: 'Best in Show' },
+    how: { laying: 'Eggs per day over the contest, so birds entered for fewer days are compared fairly.', crowing: 'Natural crows in the same 30 morning minutes. Nobody sets them off.',
+      agility: 'Time to finish the course, in seconds. Lowest wins.', show: 'Judged on type, feathering, health and temperament, 25 points each.' },
+    units: { laying: '{v} eggs/day', crowing: '{v} crows', agility: '{v} s', show: '{v} pts' },
+    rulesTitle: 'Welfare rules',
+    rules: { light16: 'No more than 16 hours of light a day.', noForce: 'No forced molting and no feed tricks.', restFirst: 'Any bird that seems unwell rests, and its team keeps the entry point.',
+      noProvoke: 'No rival roosters, mirrors or sounds to set them off.', natural: 'Counted from a recording of an ordinary morning.',
+      treatsOnly: 'Taught only with praise and treats.', threeTries: 'At most 3 runs a day.', optOut: 'A bird that does not want to run is never made to.',
+      healthFirst: 'Health is a quarter of the score.', noBathStress: 'No show baths or handling that stresses the bird.' },
+    phase: { soon: 'Starts {date}', live: 'Live until {date}', judging: 'Results coming soon', done: 'Final results' },
+    entrants: 'Entrants', noResult: 'no result yet', team: 'Team {s}', watch: 'Watch the real footage', predict: 'Pick the winner',
+    cup: 'State Cup', cupLead: '10, 6 and 4 points for the top three in each event, plus 1 point for every bird that enters, even if it sits out.',
+    cupNone: 'No event has finished yet.', cupRow: '{p} pts', golds: '🏆×{g}', none: 'No events are scheduled yet.',
+    oHook: '{n} birds. {k} states. One {e}.', oAsk: 'Who wins? Pick your bird at {url}',
+    rHook: '{e}: the results.', rWin: 'Winner: {name} for {s}.', rCup: 'State Cup: {s} leads with {p} points.',
+    titleOpen: '{e}: {n} birds, {k} states. Who wins?', titleResult: '{e} results: {s} takes it', chEvents: 'Season events',
   },
 };

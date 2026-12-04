@@ -1,7 +1,7 @@
 const D = { 블랙: 'negro', 블루: 'azul', 스플래시: 'splash', 라벤더: 'lavanda' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Inicio', world: 'Mi gallinero', lab: 'Laboratorio de cría', twin: 'Granja gemela', support: 'Apóyanos', language: 'Idioma' },
+  nav: { home: 'Inicio', world: 'Mi gallinero', lab: 'Laboratorio de cría', twin: 'Granja gemela', events: 'Eventos', support: 'Apóyanos', language: 'Idioma' },
   footer: { terms: 'Términos', privacy: 'Privacidad', blueprint: 'Plan del proyecto (coreano)', font: 'Fuente: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — crea un linaje vivo, en comunidad', homeDesc: 'Un juego comunitario de cría basado en la genética real de las gallinas.',
@@ -198,5 +198,25 @@ export default {
     dHook: 'Votaste. Esto es lo que pasó.', dReveal: '{w}: {p} de {n} votos', dTop: 'La mayoría de esos votos vino de {s}.', dDone: 'Lo hicimos en la granja real.', dSoon: 'Pronto en la granja real.',
     gCrowd: '{n} de ustedes adivinaron. La mayoría dijo {mode}.', gExact: 'Solo {p} acertó exacto.', gSharp: 'Estado más certero: {s}.',
     chYou: 'Tus decisiones', titleAsk: 'Tú decides: {q}', titleDecided: 'Votaste. Esto es lo que pasó.',
+  },
+  ev: {
+    meta: 'Eventos de temporada — coop-universe', eyebrow: 'EVENTOS DE TEMPORADA · AVES REALES', title: 'Eventos de temporada',
+    lead: 'Cuatro concursos en nuestra granja real, y nunca una pelea. Gallinas y gallos compiten en postura, canto, un circuito de agilidad y una exhibición. Cada ave representa a un equipo estatal.',
+    names: { laying: 'Concurso de postura', crowing: 'Concurso de canto', agility: 'Circuito de agilidad', show: 'Mejor de la exhibición' },
+    how: { laying: 'Huevos por día durante el concurso, para comparar con justicia a las aves que participaron menos días.', crowing: 'Cantos naturales en los mismos 30 minutos de la mañana. Nadie los provoca.',
+      agility: 'Tiempo para terminar el circuito, en segundos. Gana el más bajo.', show: 'Se juzga tipo, plumaje, salud y temperamento, 25 puntos cada uno.' },
+    units: { laying: '{v} huevos/día', crowing: '{v} cantos', agility: '{v} s', show: '{v} pts' },
+    rulesTitle: 'Reglas de bienestar',
+    rules: { light16: 'Nunca más de 16 horas de luz al día.', noForce: 'Sin muda forzada ni trucos con el alimento.', restFirst: 'Un ave que no se vea bien descansa, y su equipo conserva el punto de participación.',
+      noProvoke: 'Sin gallos rivales, espejos ni sonidos para provocarlos.', natural: 'Se cuenta con la grabación de una mañana normal.',
+      treatsOnly: 'Se enseña solo con elogios y premios.', threeTries: 'Como máximo 3 intentos al día.', optOut: 'Un ave que no quiere correr nunca es obligada.',
+      healthFirst: 'La salud es una cuarta parte del puntaje.', noBathStress: 'Sin baños de exhibición ni manejo que estrese al ave.' },
+    phase: { soon: 'Empieza el {date}', live: 'En curso hasta el {date}', judging: 'Resultados pronto', done: 'Resultados finales' },
+    entrants: 'Participantes', noResult: 'sin resultado aún', team: 'Equipo {s}', watch: 'Ver el video real', predict: 'Elige al ganador',
+    cup: 'Copa de Estados', cupLead: '10, 6 y 4 puntos para los tres primeros de cada evento, más 1 punto por cada ave que participa, aunque descanse.',
+    cupNone: 'Todavía no terminó ningún evento.', cupRow: '{p} pts', golds: '🏆×{g}', none: 'Aún no hay eventos programados.',
+    oHook: '{n} aves. {k} estados. Un solo {e}.', oAsk: '¿Quién gana? Elige tu ave en {url}',
+    rHook: '{e}: los resultados.', rWin: 'Ganador: {name} por {s}.', rCup: 'Copa de Estados: {s} va primero con {p} puntos.',
+    titleOpen: '{e}: {n} aves, {k} estados. ¿Quién gana?', titleResult: 'Resultados del {e}: gana {s}', chEvents: 'Eventos de temporada',
   },
 };

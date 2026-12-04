@@ -79,7 +79,7 @@ function pollCard(p) {
   if (p.phase !== 'open') {
     const n = p.tally.total || 0;
     const w = p.options.find((o) => o.id === p.winner);
-    return h('div', { class: 'card poll closed' }, ...head,
+    return h('div', { class: 'card poll closed', id: `poll-${p.id}` }, ...head,
       h('ul', { class: 'bars' }, p.options.map((o) => {
         const c = p.tally.counts?.[o.id] || 0;
         return h('li', { class: o.id === p.winner ? 'win' : '' }, h('span', { class: 'grow' }, `${o.id} · ${o.label}`),
@@ -91,7 +91,7 @@ function pollCard(p) {
   }
   const st = myState();
   const msg = h('p', { class: 'muted', role: 'status' });
-  const card = h('div', { class: 'card poll' }, ...head,
+  const card = h('div', { class: 'card poll', id: `poll-${p.id}` }, ...head,
     h('ul', { class: 'items opts' }, p.options.map((o) => h('li', { class: mine === o.id ? 'mine' : '' },
       h('span', { class: 'grow' }, h('b', {}, `${o.id} `), o.label,
         p.kind === 'pair' ? [' · ', h('a', { href: `/lab?sire=${o.sire}&dam=${o.dam}&rel=${o.relation}` }, t('comm.seeLab'))] : null),
@@ -171,7 +171,7 @@ try {
   $('birds').append(...(tw.birds.length ? [...tw.birds].sort((a, b) => isSealed(b) - isSealed(a)).map((b) => isSealed(b) ? sealedCard(b) : birdCard(b)) : [h('div', { class: 'card' }, h('p', {}, t('twin.none')))]));
 
   function birdCard(b) {
-    return h('div', { class: `card bird-card ${b.traits.rarity} ${b.status}` },
+    return h('div', { class: `card bird-card ${b.traits.rarity} ${b.status}`, id: `bird-${b.id}` },
     h('div', { class: 'bird-pic' }, birdSprite(b)),
     h('h3', {}, b.name || t('twin.noName'), h('span', { class: `chip rar-${b.traits.rarity}` }, RARITY[b.traits.rarity])),
     comm.adoptions?.[b.id] ? h('p', { class: 'adopted' }, spr('heart'), t('comm.adopted', { s: findArea('us', comm.adoptions[b.id].state)?.name || comm.adoptions[b.id].state })) : null,
@@ -184,7 +184,7 @@ try {
       h('code', {}, b.fingerprint), h('pre', {}, JSON.stringify(b.birth, null, 1))));
   }
   function sealedCard(b) {
-    const card = h('div', { class: 'card bird-card sealed' },
+    const card = h('div', { class: 'card bird-card sealed', id: `bird-${b.id}` },
       h('div', { class: 'bird-pic' }, h('img', { class: 'spr egg-wobble', src: '/assets/px/egg.svg', alt: '' })),
       h('h3', {}, t('hook.sealed'), h('span', { class: 'chip' }, '?')),
       h('p', { class: 'muted' }, t('hook.sealedLead', { d: b.ageDays })),
@@ -205,6 +205,8 @@ try {
       h('span', { class: 'grow' }, e.type === 'vote' ? `${t('comm.decided')}: ${t(`comm.kind.${e.p.kind}`)} → ${e.p.options.find((o) => o.id === e.p.winner)?.label}` : EV[e.type](e)))));
     $('events-wrap').hidden = false;
   }
+  // /events 에서 넘어온 링크(#bird-… / #poll-…)는 그려진 뒤에 스크롤
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 } catch (e) {
   $('birds').append(h('div', { class: 'card' }, h('p', {}, t('twin.loadErr', { msg: e.message }))));
 }

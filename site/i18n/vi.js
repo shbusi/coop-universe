@@ -1,7 +1,7 @@
 const D = { 블랙: 'đen', 블루: 'xanh lam', 스플래시: 'splash', 라벤더: 'oải hương' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Trang chủ', world: 'Nơi đặt chuồng', lab: 'Phòng lai tạo', twin: 'Trang trại song sinh', support: 'Ủng hộ', language: 'Ngôn ngữ' },
+  nav: { home: 'Trang chủ', world: 'Nơi đặt chuồng', lab: 'Phòng lai tạo', twin: 'Trang trại song sinh', events: 'Giải đấu', support: 'Ủng hộ', language: 'Ngôn ngữ' },
   footer: { terms: 'Điều khoản', privacy: 'Quyền riêng tư', blueprint: 'Bản kế hoạch dự án (tiếng Hàn)', font: 'Phông chữ: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — cùng nhau gây dựng một dòng giống sống', homeDesc: 'Trò chơi lai tạo cộng đồng dựa trên di truyền học thật của gà.',
@@ -198,5 +198,25 @@ export default {
     dHook: 'Các bạn đã bình chọn. Đây là kết quả.', dReveal: '{w}: {p} trên {n} phiếu', dTop: 'Phần lớn số phiếu đó đến từ {s}.', dDone: 'Chúng tôi đã làm ở trang trại thật.', dSoon: 'Sắp thực hiện ở trang trại thật.',
     gCrowd: '{n} bạn đã đoán. Nhiều nhất là {mode}.', gExact: 'Chỉ {p} đoán trúng.', gSharp: 'Bang đoán chuẩn nhất: {s}.',
     chYou: 'Quyết định của bạn', titleAsk: 'Bạn quyết định: {q}', titleDecided: 'Các bạn đã bình chọn. Đây là kết quả.',
+  },
+  ev: {
+    meta: 'Giải đấu mùa — coop-universe', eyebrow: 'GIẢI ĐẤU MÙA · GÀ THẬT', title: 'Giải đấu mùa',
+    lead: 'Bốn cuộc thi ở trang trại thật của chúng tôi, và không bao giờ có chọi gà. Gà mái và gà trống thi đẻ trứng, gáy, vượt chướng ngại và trình diễn. Mỗi con đại diện cho một đội bang.',
+    names: { laying: 'Thi đẻ trứng', crowing: 'Thi gáy', agility: 'Vượt chướng ngại', show: 'Best in Show' },
+    how: { laying: 'Số trứng mỗi ngày trong suốt cuộc thi, để so sánh công bằng cả những con tham gia ít ngày hơn.', crowing: 'Số tiếng gáy tự nhiên trong cùng 30 phút buổi sáng. Không ai khích chúng.',
+      agility: 'Thời gian hoàn thành đường đua, tính bằng giây. Thấp nhất thắng.', show: 'Chấm theo dáng, bộ lông, sức khỏe và tính tình, mỗi mục 25 điểm.' },
+    units: { laying: '{v} trứng/ngày', crowing: '{v} tiếng gáy', agility: '{v} giây', show: '{v} điểm' },
+    rulesTitle: 'Quy tắc phúc lợi',
+    rules: { light16: 'Không quá 16 giờ chiếu sáng mỗi ngày.', noForce: 'Không ép thay lông, không mẹo thức ăn.', restFirst: 'Con nào có vẻ không khỏe thì được nghỉ, đội vẫn giữ điểm tham gia.',
+      noProvoke: 'Không dùng gà trống khác, gương hay âm thanh để khích.', natural: 'Đếm từ bản ghi của một buổi sáng bình thường.',
+      treatsOnly: 'Chỉ dạy bằng lời khen và đồ ăn thưởng.', threeTries: 'Tối đa 3 lượt mỗi ngày.', optOut: 'Con nào không muốn chạy thì không bao giờ bị ép.',
+      healthFirst: 'Sức khỏe chiếm một phần tư số điểm.', noBathStress: 'Không tắm trước khi thi, không cầm nắm làm gà căng thẳng.' },
+    phase: { soon: 'Bắt đầu {date}', live: 'Đang diễn ra đến {date}', judging: 'Sắp có kết quả', done: 'Kết quả chung cuộc' },
+    entrants: 'Thí sinh', noResult: 'chưa có kết quả', team: 'Đội {s}', watch: 'Xem video thật', predict: 'Chọn con thắng',
+    cup: 'Cúp các bang', cupLead: '10, 6 và 4 điểm cho ba hạng đầu mỗi cuộc thi, cộng 1 điểm cho mỗi con tham gia, kể cả khi nghỉ.',
+    cupNone: 'Chưa có cuộc thi nào kết thúc.', cupRow: '{p} điểm', golds: '🏆×{g}', none: 'Chưa có cuộc thi nào được lên lịch.',
+    oHook: '{n} con gà. {k} bang. Một cuộc {e}.', oAsk: 'Ai sẽ thắng? Chọn con của bạn tại {url}',
+    rHook: '{e}: kết quả.', rWin: 'Thắng: {name} của {s}.', rCup: 'Cúp các bang: {s} dẫn đầu với {p} điểm.',
+    titleOpen: '{e}: {n} con gà, {k} bang. Ai thắng?', titleResult: 'Kết quả {e}: {s} thắng', chEvents: 'Giải đấu mùa',
   },
 };

@@ -63,3 +63,4 @@ body:not(.render) .frame { transform-origin: top left; }
 .vbars li { display: grid; grid-template-columns: 1fr; gap: 8px; } .vbars .bar { width: 100%; } .vbars b { color: #a7a3c4; }
 .vbars li.win b, .vbars li.win span { color: #feae34; }
 .table.opts { font-size: calc(var(--u) * .05); }
+.table.podium { font-size: calc(var(--u) * .055); margin-top: 24px; } .table.podium li.win { color: #feae34; font-size: 1.25em; }

@@ -70,7 +70,8 @@ if (canUpload) {
   await importAllComments(token, done);
 }
 if (!view.community) view.community = await fetch(`${site}/api/community`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const eps = episodes(view, { states: view.states, community: view.community });
+if (!view.seasonEvents) view.seasonEvents = await fetch(`${site}/api/events`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const eps = episodes(view, { states: view.states, community: view.community, events: view.seasonEvents });
 let plans = [...(eps.long ? [eps.long] : []), ...eps.shorts];
 console.log(`week ${eps.from}..${eps.to}: ${plans.length} episode(s) planned`);
 

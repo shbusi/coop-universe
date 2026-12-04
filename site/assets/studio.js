@@ -17,7 +17,8 @@ const view = await (await fetch(q.get('src') || '/api/twin')).json();
 // 주 대항 데이터: 렌더러가 넘긴 view.states 가 있으면 그것, 없으면 사이트에서
 const states = view.states ?? await fetch('/api/states').then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const community = view.community ?? await fetch('/api/community').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const eps = episodes(view, { ...(q.get('to') ? { to: q.get('to') } : {}), states, community });
+const seasonEvents = view.seasonEvents ?? await fetch('/api/events').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const eps = episodes(view, { ...(q.get('to') ? { to: q.get('to') } : {}), states, community, events: seasonEvents });
 const all = [...(eps.long ? [eps.long] : []), ...eps.shorts, ...eps.series];
 const fmtWanted = q.get('fmt');
 const plan = all.find((p) => p.id === q.get('ep')) || (fmtWanted && all.find((p) => p.fmt === fmtWanted));
@@ -110,6 +111,14 @@ function scene(b) {
     case 'table':
       s.append(h('ol', { class: 'table' }, b.rows.map(([name, score], i) => h('li', { style: `animation-delay:${0.4 + i * 0.6}s` }, h('b', {}, `${i + 1}`), ` ${name} `, h('span', {}, score)))));
       break;
+    case 'podium': {
+      // 시작: 출전 닭과 주 (기록은 ?). 결과: 3위 → 2위 → 1위 순서로 공개
+      const val = (r) => (r.value == null ? '?' : fmt(dict, `ev.units.${r.type}`, { v: Number.isInteger(r.value) ? r.value : r.value.toFixed(r.type === 'laying' ? 2 : 1) }, en));
+      const rows = b.reveal ? [...b.rows].reverse() : b.rows;
+      s.append(tx(), h('ol', { class: `table podium${b.reveal ? ' reveal' : ''}` }, rows.map((r, i) => h('li', { class: r.rank === 1 && b.reveal ? 'win' : '', style: `animation-delay:${(b.reveal ? 1 : 0.4) + i * (b.reveal ? 1.3 : 0.4)}s` },
+        h('b', {}, b.reveal ? `#${r.rank}` : '·'), ` ${r.name} `, h('span', {}, `${r.stateName} · ${b.reveal ? val(r) : '?'}`)))));
+      break;
+    }
     case 'loop':
       s.append(egg(), tx()); break;
     default:

@@ -1,6 +1,6 @@
 const D = { 블랙: '黑', 블루: '蓝', 스플래시: '喷溅', 라벤더: '薰衣草' };
 export default {
-  nav: { home: '首页', world: '鸡舍所在地', lab: '育种实验室', twin: '孪生农场', support: '支持我们', language: '语言' },
+  nav: { home: '首页', world: '鸡舍所在地', lab: '育种实验室', twin: '孪生农场', events: '比赛', support: '支持我们', language: '语言' },
   footer: { terms: '条款', privacy: '隐私', blueprint: '项目蓝图（韩语）', font: '字体：Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — 一起培育一条活的血统', homeDesc: '基于真实鸡遗传学的社区育种游戏。',
@@ -197,5 +197,25 @@ export default {
     dHook: '你们投了票。结果是这样的。', dReveal: '{w}：{n} 票中的 {p}', dTop: '这些票大多来自{s}。', dDone: '我们在真实农场照做了。', dSoon: '即将在真实农场执行。',
     gCrowd: '{n} 位观众参与竞猜，猜得最多的是 {mode}。', gExact: '只有 {p} 猜中。', gSharp: '最准的州：{s}。',
     chYou: '你们的决定', titleAsk: '由你决定：{q}', titleDecided: '你们投了票，结果是这样的',
+  },
+  ev: {
+    meta: '赛季比赛 — coop-universe', eyebrow: '赛季比赛 · 真实的鸡', title: '赛季比赛',
+    lead: '在我们真实农场里举行的四项比赛，绝不打斗。母鸡和公鸡比产蛋、打鸣、障碍赛和品评会。每只鸡代表一个州队。',
+    names: { laying: '产蛋比赛', crowing: '打鸣比赛', agility: '障碍赛', show: '最佳展示奖' },
+    how: { laying: '按比赛期间每天的产蛋数计算，参赛天数少的鸡也能公平比较。', crowing: '同样的早晨 30 分钟内自然打鸣的次数，没有任何刺激。',
+      agility: '完成赛道所用秒数，用时最少者胜。', show: '按体型、羽毛、健康和性情评分，各 25 分。' },
+    units: { laying: '每天 {v} 枚', crowing: '{v} 声', agility: '{v} 秒', show: '{v} 分' },
+    rulesTitle: '福利规则',
+    rules: { light16: '每天光照不超过 16 小时。', noForce: '不强制换羽，不在饲料上做手脚。', restFirst: '看起来不舒服的鸡就休息，它的队伍仍保留参赛分。',
+      noProvoke: '不用其他公鸡、镜子或声音去刺激它们。', natural: '根据普通早晨的录像计数。',
+      treatsOnly: '只用夸奖和零食来训练。', threeTries: '每天最多跑 3 次。', optOut: '不想跑的鸡绝不勉强。',
+      healthFirst: '健康占总分的四分之一。', noBathStress: '不做赛前洗澡，也不做让鸡紧张的抓握。' },
+    phase: { soon: '{date} 开始', live: '进行中，至 {date}', judging: '即将公布结果', done: '最终结果' },
+    entrants: '参赛鸡', noResult: '暂无成绩', team: '{s}队', watch: '观看真实视频', predict: '猜冠军',
+    cup: '州杯', cupLead: '每项比赛前三名分别得 10、6、4 分，每只参赛的鸡另得 1 分，休息的也算。',
+    cupNone: '还没有比赛结束。', cupRow: '{p} 分', golds: '🏆×{g}', none: '还没有安排比赛。',
+    oHook: '{n} 只鸡，{k} 个州，一场{e}。', oAsk: '谁会赢？到 {url} 选出你的鸡',
+    rHook: '{e}：结果揭晓。', rWin: '冠军：代表{s}的 {name}。', rCup: '州杯：{s}以 {p} 分领先。',
+    titleOpen: '{e}：{n} 只鸡，{k} 个州，谁会赢？', titleResult: '{e}结果：{s}夺冠', chEvents: '赛季比赛',
   },
 };

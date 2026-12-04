@@ -12,6 +12,8 @@ import * as cVote from '../functions/api/community/vote.js';
 import * as cName from '../functions/api/community/name.js';
 import * as cGuess from '../functions/api/community/guess.js';
 import * as opsCommunity from '../functions/api/ops/community.js';
+import * as eventsApi from '../functions/api/events.js';
+import * as opsEvents from '../functions/api/ops/events.js';
 import * as importComments from '../functions/api/import/comments.js';
 import * as mapConfig from '../functions/api/map/config.js';
 import * as payConfig from '../functions/api/pay/config.js';
@@ -35,6 +37,8 @@ const ROUTES = {
   '/api/community/name': cName,
   '/api/community/guess': cGuess,
   '/api/ops/community': opsCommunity,
+  '/api/events': eventsApi,
+  '/api/ops/events': opsEvents,
   '/api/import/comments': importComments,
   '/api/map/config': mapConfig,
   '/api/pay/config': payConfig,
