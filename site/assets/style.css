@@ -325,3 +325,13 @@ table.scan-table th, table.scan-table td { white-space: nowrap; text-align: left
 table.scan-table thead th { position: sticky; top: 0; background: var(--card); }
 tr.scan-row { cursor: pointer; }
 tr.scan-row:hover, tr.scan-row:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: 0; }
+
+/* 품종 평가 */
+.sub-head { display: flex; align-items: center; gap: 8px; margin: 28px 4px 8px; font-size: 14px; }
+#breed-table { margin-bottom: 8px; }
+table.breed-cmp tbody tr:last-child th, table.breed-cmp tbody tr:last-child td { font-size: 12px; font-weight: 400; color: inherit; }
+table.breed-cmp th:first-child { color: var(--fg); font-weight: 700; }
+table.breed-cmp td.thin { color: var(--muted-fg); }
+.chip.pick { --c: var(--ok); color: var(--ok); font-weight: 700; margin-left: 8px; }
+.vbar { display: inline-flex; align-items: center; gap: 6px; min-width: 120px; }
+.vbar i { display: inline-block; height: 8px; background: var(--youtube); min-width: 2px; max-width: 60px; flex: none; }

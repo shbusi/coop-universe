@@ -678,12 +678,89 @@ function renderReviews() {
     h('span', { class: 'grow' },
       h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, Object.keys(PILLARS).map((p) =>
         h('span', { class: 'chip', style: `--c:var(--${p})` }, PILLARS[p], ' ', hearts(r.scores[p])))),
-      r.note && h('div', { class: 'muted' }, r.note)),
+      r.note && h('div', { class: 'muted' }, r.note),
+      (() => { const bv = monthBreedViews(r.month); return bv.length ? h('div', { class: 'muted' }, '품종별 조회수: ',
+        bv.map(([b, g]) => `${b} ${g.views.toLocaleString()} (${g.n}편)`).join(' · ')) : null; })()),
     del('reviews', r))));
   if (!S.reviews.length) $('reviews').append(empty('아직 평가가 없습니다.'));
 }
 
-function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderReviews(); }
+// ---- 품종 평가: 시세 · 영상 · 부화율을 품종별로 모아 주력 품종 후보를 고른다
+const KIND = { chick: '병아리', grower: '중닭', adult: '성계', egg: '종란' };
+const DEFAULT_BREEDS = ['실키', '청계', '폴리쉬', '브라마', '세라마'];
+const wonFull = (n) => (n == null ? '–' : `${n.toLocaleString()}원`);
+const normBreed = (b) => b.trim().replace(/\s+/g, ' ');
+
+function breedStats() {
+  const names = new Set();
+  for (const x of [...S.prices, ...S.videos, ...S.batches]) if (x.breed) names.add(normBreed(x.breed));
+  return [...names].map((breed) => {
+    const pr = S.prices.filter((x) => normBreed(x.breed) === breed && x.price != null);
+    const vids = S.videos.filter((v) => normBreed(v.breed) === breed);
+    const viewed = vids.filter((v) => v.views != null);
+    const bt = S.batches.filter((b) => normBreed(b.breed) === breed && b.hatched != null && b.eggsSet);
+    const set = bt.reduce((a, b) => a + b.eggsSet, 0), hatched = bt.reduce((a, b) => a + b.hatched, 0);
+    return {
+      breed,
+      price: Object.fromEntries(Object.keys(KIND).map((k) => { const a = pr.filter((x) => x.kind === k); return [k, { n: a.length, med: geo.median(a.map((x) => x.price)) }]; })),
+      nPrice: pr.length,
+      nVideo: vids.length,
+      avgViews: viewed.length ? Math.round(viewed.reduce((a, v) => a + v.views, 0) / viewed.length) : null,
+      subs: vids.reduce((a, v) => a + (v.subs || 0), 0),
+      hatchRate: set ? pct(hatched, set) : null, hatchN: set,
+    };
+  }).sort((a, b) => (b.avgViews ?? -1) - (a.avgViews ?? -1) || b.nPrice - a.nPrice);
+}
+
+function renderBreeds() {
+  const stats = breedStats();
+  $('breed-list').replaceChildren(...[...new Set([...DEFAULT_BREEDS, ...stats.map((x) => x.breed)])].map((b) => h('option', { value: b })));
+  // 주력 후보: 영상 2편 이상 · 시세 5건 이상인 품종 중 평균 조회수 상위 2개
+  const ready = stats.filter((x) => x.nVideo >= 2 && x.nPrice >= 5 && x.avgViews != null);
+  const picks = new Set(ready.slice(0, 2).map((x) => x.breed));
+  const maxViews = Math.max(1, ...stats.map((x) => x.avgViews || 0));
+  $('breed-table').replaceChildren(
+    h('h3', {}, spr('hen'), '품종 비교', h('span', { class: 'muted', style: 'font-weight:400' }, ' — 조회수 순')),
+    stats.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'cmp breed-cmp' },
+      h('thead', {}, h('tr', {}, ['품종', '병아리', '성계', '종란', '시세 기록', '영상', '평균 조회수', '구독 증가', '부화율'].map((t) => h('th', {}, t)))),
+      h('tbody', {}, stats.map((x) => h('tr', {},
+        h('th', {}, x.breed, picks.has(x.breed) ? h('span', { class: 'chip pick' }, '주력 후보') : null),
+        ...['chick', 'adult', 'egg'].map((k) => h('td', { title: `${x.price[k].n}건` }, x.price[k].n ? wonFull(x.price[k].med) : '–')),
+        h('td', { class: x.nPrice < 5 ? 'thin' : '' }, `${x.nPrice}건`),
+        h('td', {}, `${x.nVideo}편`),
+        h('td', {}, x.avgViews == null ? '–' : h('span', { class: 'vbar' }, h("i", { style: `width:${Math.max(2, Math.round((x.avgViews / maxViews) * 60))}px` }), x.avgViews.toLocaleString())),
+        h('td', {}, x.subs ? `+${x.subs.toLocaleString()}` : '–'),
+        h('td', {}, x.hatchRate == null ? '–' : `${x.hatchRate}% (${x.hatchN}개)`)))))) : h('p', {}, '아직 기록이 없습니다. 아래에서 시세와 영상을 기록하면 품종별로 모입니다.'),
+    h('p', { class: 'muted', style: 'margin-top:8px' }, '시세는 중간값입니다. 영상 2편 이상 · 시세 5건 이상 모인 품종 중 평균 조회수 상위 2개를 주력 후보로 표시합니다. 부화율은 부화 배치 기록에서 같은 품종 이름으로 가져옵니다.'));
+
+  $('prices').replaceChildren(...[...S.prices].sort(byDateDesc('date')).map((x) => h('li', {},
+    h('span', { class: 'date' }, x.date),
+    h('span', { class: 'grow' }, h('b', {}, x.breed), ` · ${KIND[x.kind]} · `, h('b', {}, wonFull(x.price)),
+      (x.source || x.note) ? h('div', { class: 'muted' }, [x.source, x.note].filter(Boolean).join(' · ')) : null),
+    del('prices', x))));
+  if (!S.prices.length) $('prices').append(empty('아직 시세 기록이 없습니다.'));
+
+  const numIn = (v, key, label) => h('input', { type: 'number', min: 0, value: v[key] ?? '', placeholder: label, 'aria-label': label, style: 'width:100px',
+    onchange: (e) => { v[key] = e.target.value === '' ? null : Math.max(0, +e.target.value); save(); } });
+  $('videos').replaceChildren(...[...S.videos].sort(byDateDesc('date')).map((v) => h('li', {},
+    h('span', { class: 'date' }, v.date),
+    h('span', { class: 'grow' }, h('b', {}, v.breed), ` · ${v.title}`),
+    h('span', { class: 'batch-inputs' }, numIn(v, 'views', '조회수'), numIn(v, 'subs', '구독 증가')),
+    del('videos', v))));
+  if (!S.videos.length) $('videos').append(empty('아직 영상 기록이 없습니다.'));
+}
+
+// 그 달에 올린 영상의 품종별 조회수
+function monthBreedViews(month) {
+  const m = new Map();
+  for (const v of S.videos.filter((x) => x.date.slice(0, 7) === month)) {
+    const b = normBreed(v.breed), g = m.get(b) || { views: 0, n: 0 };
+    g.views += v.views || 0; g.n++; m.set(b, g);
+  }
+  return [...m].sort((a, b) => b[1].views - a[1].views);
+}
+
+function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderBreeds(); renderReviews(); }
 
 function onSubmit(formId, build) {
   $(formId).addEventListener('submit', (e) => {
@@ -702,6 +779,10 @@ onSubmit('f-sites', (d) => S.sites.push({ id: newId(), name: d.name, address: d.
 onSubmit('f-roadmap', (d) => S.roadmap.push({ id: newId(), pillar: d.pillar, title: d.title, status: 'todo', public: !!d.public }));
 onSubmit('f-logs', (d) => S.logs.push({ id: newId(), date: d.date, pillar: d.pillar, text: d.text, public: !!d.public }));
 onSubmit('f-batches', (d) => S.batches.push({ id: newId(), setDate: d.setDate, breed: d.breed, eggsSet: +d.eggsSet, fertile: null, hatched: null, public: !!d.public }));
+onSubmit('f-prices', (d) => S.prices.push({ id: newId(), date: d.date, breed: normBreed(d.breed), kind: d.kind,
+  price: Math.max(0, +d.price), source: d.source.trim(), note: d.note }));
+onSubmit('f-videos', (d) => S.videos.push({ id: newId(), date: d.date, breed: normBreed(d.breed), title: d.title,
+  views: d.views === '' ? null : Math.max(0, +d.views), subs: d.subs === '' ? null : Math.max(0, +d.subs) }));
 onSubmit('f-reviews', (d) => {
   S.reviews = S.reviews.filter((r) => r.month !== d.month); // 같은 달은 덮어쓴다
   S.reviews.push({ id: newId(), month: d.month, note: d.note,

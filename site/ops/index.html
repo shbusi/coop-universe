@@ -30,6 +30,7 @@
       <button data-tab="roadmap">로드맵</button>
       <button data-tab="logs">운영 일지</button>
       <button data-tab="batches">부화 배치</button>
+      <button data-tab="breeds">품종 평가</button>
       <button data-tab="reviews">월간 평가</button>
     </nav>
   </div>
@@ -114,6 +115,35 @@
     </form>
     <p class="hint">검란(유정란 수)과 부화 수는 목록에서 바로 입력합니다. 부화 예정일은 닭 기준 입란 후 21일로 계산합니다.</p>
     <div class="card flush"><ul class="items" id="batches"></ul></div>
+  </section>
+
+  <section data-panel="breeds" hidden>
+    <div class="card" id="breed-table"></div>
+    <h3 class="sub-head"><img class="spr" src="/assets/px/egg.svg" alt="">시세 기록</h3>
+    <form class="row" id="f-prices">
+      <input type="date" name="date" aria-label="거래일" required title="거래일">
+      <input name="breed" list="breed-list" placeholder="품종" required maxlength="80" style="width:130px" aria-label="품종">
+      <select name="kind" aria-label="구분"><option value="chick">병아리</option><option value="grower">중닭</option><option value="adult">성계</option><option value="egg">종란</option></select>
+      <input type="number" name="price" placeholder="마리·개당 가격 (원)" min="0" required style="width:170px" aria-label="가격(원)">
+      <input name="source" list="source-list" placeholder="출처 (당근 등)" maxlength="40" style="width:130px" aria-label="출처">
+      <input class="grow" name="note" placeholder="메모 (암수, 혈통, 지역 등)" maxlength="300" aria-label="메모">
+      <button>기록</button>
+    </form>
+    <p class="hint">당근마켓 · 동호회 · 부화장에서 본 실제 거래가를 남깁니다. 품종마다 20건쯤 모이면 중간값이 믿을 만해집니다.</p>
+    <div class="card flush"><ul class="items" id="prices"></ul></div>
+    <h3 class="sub-head"><img class="spr" src="/assets/px/chick.svg" alt="">영상 기록</h3>
+    <form class="row" id="f-videos">
+      <input type="date" name="date" aria-label="게시일" required title="게시일">
+      <input name="breed" list="breed-list" placeholder="품종" required maxlength="80" style="width:130px" aria-label="품종">
+      <input class="grow" name="title" placeholder="영상 제목" required maxlength="200" aria-label="영상 제목">
+      <input type="number" name="views" placeholder="조회수" min="0" style="width:110px" aria-label="조회수">
+      <input type="number" name="subs" placeholder="구독 증가" min="0" style="width:110px" aria-label="구독 증가">
+      <button>기록</button>
+    </form>
+    <p class="hint">조회수와 구독 증가는 목록에서 계속 고칠 수 있습니다. 게시 후 7일 · 30일 시점처럼 같은 기준으로 비교하세요.</p>
+    <div class="card flush"><ul class="items" id="videos"></ul></div>
+    <datalist id="breed-list"></datalist>
+    <datalist id="source-list"><option value="당근마켓"><option value="네이버 카페"><option value="부화장"><option value="직거래"><option value="경매"></datalist>
   </section>
 
   <section data-panel="reviews" hidden>
