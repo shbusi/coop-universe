@@ -1,0 +1,9 @@
+# Worker 배포 설정 (site/ 를 스크립트에 묶어서 배포): node tools/build_worker.mjs && npx wrangler deploy -c wrangler.worker.toml
+name = "coop-universe"
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "a2cbf36f101640958071d6cdcd3689ff"
