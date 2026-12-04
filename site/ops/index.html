@@ -25,6 +25,7 @@
     <div><h1><img class="spr" src="/assets/px/coop.svg" alt="">운영 관리</h1><p>기록하고, 평가하고, 보여 줄 것만 공개합니다.</p></div>
     <nav class="tabs" id="tabs">
       <button data-tab="dash" class="on">요약</button>
+      <button data-tab="sites">부지 선정</button>
       <button data-tab="roadmap">로드맵</button>
       <button data-tab="logs">운영 일지</button>
       <button data-tab="batches">부화 배치</button>
@@ -33,6 +34,20 @@
   </div>
 
   <section data-panel="dash"><div class="grid" id="dash"></div></section>
+
+  <section data-panel="sites" hidden>
+    <form class="row" id="f-sites">
+      <input class="grow" name="name" placeholder="후보지 이름 (예: 송악면 A)" required maxlength="80" aria-label="후보지 이름">
+      <input class="grow" name="address" placeholder="주소 / 지번" maxlength="200" aria-label="주소">
+      <input type="number" name="area" placeholder="면적 ㎡" min="0" aria-label="면적(㎡)" style="width:120px">
+      <input type="number" name="price" placeholder="가격 (만원)" min="0" aria-label="가격(만원)" style="width:130px">
+      <button>후보 추가</button>
+    </form>
+    <p class="hint">부지 정보는 공개 페이지에 나가지 않습니다. 필수 조건에 ✕ 가 하나라도 있으면 탈락 위험으로 표시하고 순위에서 뒤로 보냅니다.</p>
+    <div id="sites"></div>
+    <div id="site-compare"></div>
+    <details class="card" id="site-weights"><summary><b>평가 기준과 가중치</b> <span class="muted">— 0이면 계산에서 뺍니다</span></summary><div id="weights"></div></details>
+  </section>
 
   <section data-panel="roadmap" hidden>
     <form class="row" id="f-roadmap">

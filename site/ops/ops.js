@@ -5,6 +5,43 @@ const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD (로컬 �
 const addDays = (d, n) => { const t = new Date(d + 'T00:00'); t.setDate(t.getDate() + n); return t.toLocaleDateString('sv'); };
 let S;
 
+// ---- 부지 선정 정의
+const CRITERIA = [
+  ['price', '가격', '총액과 평당가'],
+  ['area', '면적·확장성', '계사·부화실·밭·주차 공간, 나중에 늘릴 여지'],
+  ['access', '접근성', '집에서 거리, 진입로 폭, 겨울철 통행'],
+  ['neighbor', '민가와 거리', '소음·냄새 민원 위험 (멀수록 높은 점수)'],
+  ['utility', '물·전기 여건', '전기 인입 비용, 지하수·상수도'],
+  ['terrain', '지형·배수·일조', '침수 이력, 경사, 남향 여부'],
+  ['farmland', '농사 겸용', '밭으로 쓸 땅과 토질'],
+  ['scenery', '촬영 풍경', '유튜브 배경으로서의 매력'],
+];
+const CHECKS = [
+  ['zone', '가축사육제한구역 아님', '시·군 가축분뇨 조례의 제한 거리 확인'],
+  ['road', '맹지 아님', '건축법상 도로에 2m 이상 접하는지'],
+  ['build', '축사·창고 건축 가능', '지목·용도지역 확인 (토지이음 토지이용계획)'],
+  ['protect', '보호구역 규제 없음', '상수원보호구역, 군사시설 등'],
+  ['power', '전기 인입 가능', '가까운 전봇대 거리, 인입 공사비'],
+];
+const SITE_STATUS = { candidate: '후보', visited: '답사 완료', shortlist: '최종 후보', chosen: '선정', dropped: '제외' };
+const PYEONG = 3.3058;
+const won = (man) => man == null ? '–' : man >= 10000
+  ? `${Math.floor(man / 10000)}억${man % 10000 ? ` ${(man % 10000).toLocaleString()}만` : ''}원` : `${man.toLocaleString()}만원`;
+const openSites = new Set(); // 펼쳐 둔 후보지 (다시 그려도 유지)
+
+function siteScore(site) {
+  let got = 0, max = 0, rated = 0;
+  for (const [k] of CRITERIA) {
+    const w = S.siteWeights[k], v = site.scores[k];
+    if (v == null || !w) continue;
+    got += w * v; max += w * 5; rated++;
+  }
+  return { pct: max ? Math.round((got / max) * 100) : null, rated };
+}
+const siteFails = (site) => CHECKS.filter(([k]) => site.checks[k] === 'no');
+const siteRank = (site) => (site.status === 'chosen' ? -1 : site.status === 'dropped' ? 2 : siteFails(site).length ? 1 : 0);
+const sortedSites = () => [...S.sites].sort((a, b) => siteRank(a) - siteRank(b) || (siteScore(b).pct ?? -1) - (siteScore(a).pct ?? -1));
+
 async function api(method, body) {
   const res = await fetch('/api/ops/state', {
     method, headers: body && { 'content-type': 'application/json' }, body: body && JSON.stringify(body),
@@ -42,7 +79,13 @@ function renderDash() {
   const doing = S.roadmap.filter((r) => r.status === 'doing');
   const done = S.roadmap.filter((r) => r.status === 'done').length;
 
-  $('dash').replaceChildren(
+  const top = sortedSites().find((x) => x.status !== 'dropped');
+  const siteCardDash = h('div', { class: 'card' }, h('h3', {}, spr('coop'), '부지 선정'),
+    top ? [h('div', {}, h('b', {}, top.name), ' ', h('span', { class: 'chip' }, SITE_STATUS[top.status])),
+      h('div', { class: 'muted' }, `현재 1순위 · ${siteScore(top).pct ?? '–'}점 · 후보 ${S.sites.filter((x) => x.status !== 'dropped').length}곳`),
+      siteFails(top).length ? h('div', { style: 'color:var(--danger)' }, `필수 조건 불가 ${siteFails(top).length}개`) : null]
+      : h('p', {}, '아직 후보지가 없습니다.'));
+  $('dash').replaceChildren(siteCardDash,
     stat(`${pct(done, S.roadmap.length)}%`, `로드맵 진행 (${done}/${S.roadmap.length})`, 'sprout'),
     stat(hs.set ? `${hs.rate}%` : '–', `누적 부화율 (${hs.hatched}/${hs.set})`, 'chick'),
     stat(S.logs.filter((l) => l.date.slice(0, 7) === today().slice(0, 7)).length, '이번 달 일지', 'egg'),
@@ -58,6 +101,88 @@ function renderDash() {
         h('li', {}, spr(ICONS[p]), h('span', { class: 'grow' }, PILLARS[p]), hearts(latest.scores[p]))))
         : h('p', {}, '아직 월간 평가가 없습니다.')),
   );
+}
+
+function renderSites() {
+  const sites = sortedSites();
+  if (!sites.length) {
+    $('sites').replaceChildren(h('div', { class: 'card empty-card' }, spr('coop'),
+      h('p', {}, '아직 후보지가 없습니다. 위에서 첫 후보지를 추가하세요.'),
+      h('p', { class: 'muted' }, '답사하면서 아래 필수 조건부터 확인하고, 기준별로 하트 1~5개를 매기면 자동으로 순위가 나옵니다.')));
+    $('site-compare').replaceChildren();
+  } else {
+    $('sites').replaceChildren(...sites.map((x, i) => siteCard(x, i + 1)));
+    renderCompare(sites.filter((x) => x.status !== 'dropped'));
+  }
+  $('weights').replaceChildren(h('ul', { class: 'items' }, CRITERIA.map(([k, label, hint]) => h('li', {},
+    h('span', { class: 'grow' }, h('b', {}, label), h('div', { class: 'muted' }, hint)),
+    h('input', { type: 'number', min: 0, max: 5, value: S.siteWeights[k], 'aria-label': `${label} 가중치`, style: 'width:72px',
+      onchange: (e) => { S.siteWeights[k] = Math.max(0, Math.min(5, +e.target.value || 0)); save(); } })))));
+}
+
+function siteCard(x, rank) {
+  const sc = siteScore(x), fails = siteFails(x);
+  const py = x.area ? Math.round(x.area / PYEONG) : null;
+  const set = (key, val) => { x[key] = val; save(); };
+  const field = (key, label, type = 'text', extra = {}) => h('label', { class: 'field' }, h('span', { class: 'muted' }, label),
+    h('input', { type, value: x[key] ?? '', ...extra,
+      onchange: (e) => set(key, type === 'number' ? (e.target.value === '' ? null : Math.max(0, +e.target.value)) : e.target.value) }));
+
+  return h('div', { class: `card site ${x.status}${fails.length ? ' fail' : ''}` },
+    h('div', { class: 'site-head' },
+      h('span', { class: 'rank' }, x.status === 'chosen' ? '★' : `#${rank}`),
+      h('span', { class: 'grow' }, h('b', { class: 'site-name' }, x.name || '(이름 없음)'),
+        h('div', { class: 'muted' }, [x.address || '주소 미입력',
+          x.area ? `${x.area.toLocaleString()}㎡ (${py.toLocaleString()}평)` : null,
+          x.price != null ? won(x.price) : null,
+          x.price && py ? `평당 ${won(Math.round(x.price / py))}` : null].filter(Boolean).join(' · '))),
+      h('select', { 'aria-label': '상태', onchange: (e) => set('status', e.target.value) },
+        Object.entries(SITE_STATUS).map(([v, l]) => h('option', { value: v, selected: x.status === v }, l))),
+      del('sites', x)),
+    h('div', { class: 'site-score' },
+      h('div', { class: 'bar grow' }, h('b', { style: `width:${sc.pct ?? 0}%;--c:${fails.length ? 'var(--danger)' : 'var(--ok)'}` })),
+      h('b', { class: 'score-num' }, sc.pct == null ? '–' : `${sc.pct}점`),
+      h('span', { class: 'muted' }, `${sc.rated}/${CRITERIA.length} 평가`)),
+    h('div', { class: 'checks' }, CHECKS.map(([k, label, hint]) => {
+      const v = x.checks[k];
+      return h('button', { class: `check ${v || 'unk'}`, title: `${hint}\n누를 때마다: 미확인 → 통과 → 불가`,
+        onclick: () => { x.checks[k] = v == null ? 'ok' : v === 'ok' ? 'no' : null; save(); } },
+        v === 'ok' ? '○' : v === 'no' ? '✕' : '?', ' ', label);
+    })),
+    h('details', { open: openSites.has(x.id), ontoggle: (e) => { e.target.open ? openSites.add(x.id) : openSites.delete(x.id); } },
+      h('summary', {}, '평가 입력 · 정보 수정'),
+      h('div', { class: 'site-fields' },
+        field('name', '이름'), field('address', '주소 / 지번'),
+        field('area', '면적 ㎡', 'number', { min: 0 }), field('price', '가격 (만원)', 'number', { min: 0 })),
+      h('ul', { class: 'items' }, CRITERIA.map(([k, label, hint]) => h('li', {},
+        h('span', { class: 'grow' }, h('b', {}, label), S.siteWeights[k] ? h('span', { class: 'muted' }, ` ×${S.siteWeights[k]}`) : h('span', { class: 'muted' }, ' (제외됨)'),
+          h('div', { class: 'muted' }, hint)),
+        h('span', { class: 'heart-pick', role: 'group', 'aria-label': `${label} 점수` }, [1, 2, 3, 4, 5].map((n) =>
+          h('button', { class: 'heart-btn', title: `${n}점`, 'aria-label': `${n}점`, 'aria-pressed': String(x.scores[k] === n),
+            onclick: () => { x.scores[k] = x.scores[k] === n ? null : n; save(); } },
+            spr(x.scores[k] != null && n <= x.scores[k] ? 'heart' : 'heart-empty'))))))),
+      h('label', { class: 'field' }, h('span', { class: 'muted' }, '답사 메모'),
+        h('textarea', { rows: 3, maxlength: 4000, onchange: (e) => set('note', e.target.value) }, x.note))));
+}
+
+function renderCompare(sites) {
+  if (sites.length < 2) { $('site-compare').replaceChildren(); return; }
+  const best = (vals) => { const m = Math.max(...vals.filter((v) => v != null)); return Number.isFinite(m) ? m : null; };
+  const row = (label, vals, fmt = (v) => v ?? '–') => {
+    const b = best(vals);
+    return h('tr', {}, h('th', {}, label), vals.map((v) => h('td', { class: v != null && v === b ? 'best' : '' }, fmt(v))));
+  };
+  $('site-compare').replaceChildren(h('div', { class: 'card' }, h('h3', {}, spr('pad'), '후보지 비교'),
+    h('div', { class: 'table-wrap' }, h('table', { class: 'cmp' },
+      h('thead', {}, h('tr', {}, h('th', {}, '기준 (가중치)'), sites.map((x) => h('th', {}, x.name)))),
+      h('tbody', {},
+        CRITERIA.filter(([k]) => S.siteWeights[k]).map(([k, label]) => row(`${label} ×${S.siteWeights[k]}`, sites.map((x) => x.scores[k]))),
+        row('평당가 (낮을수록 좋음)', sites.map((x) => (x.price && x.area ? -Math.round(x.price / (x.area / PYEONG)) : null)), (v) => (v == null ? '–' : won(-v))),
+        h('tr', { class: 'total' }, h('th', {}, '필수 조건'), sites.map((x) => {
+          const f = siteFails(x).length, u = CHECKS.filter(([k]) => x.checks[k] == null).length;
+          return h('td', { class: f ? 'bad' : '' }, f ? `✕ ${f}` : u ? `? ${u}` : '○ 전부');
+        })),
+        row('총점', sites.map((x) => siteScore(x).pct), (v) => (v == null ? '–' : `${v}점`)))))));
 }
 
 function renderRoadmap() {
@@ -98,7 +223,7 @@ function renderReviews() {
   if (!S.reviews.length) $('reviews').append(empty('아직 평가가 없습니다.'));
 }
 
-function render() { renderDash(); renderRoadmap(); renderLogs(); renderBatches(); renderReviews(); }
+function render() { renderDash(); renderSites(); renderRoadmap(); renderLogs(); renderBatches(); renderReviews(); }
 
 function onSubmit(formId, build) {
   $(formId).addEventListener('submit', (e) => {
@@ -111,6 +236,9 @@ function onSubmit(formId, build) {
 }
 const newId = () => crypto.randomUUID();
 
+onSubmit('f-sites', (d) => S.sites.push({ id: newId(), name: d.name, address: d.address,
+  area: d.area === '' ? null : +d.area, price: d.price === '' ? null : +d.price, note: '', status: 'candidate',
+  scores: Object.fromEntries(CRITERIA.map(([k]) => [k, null])), checks: Object.fromEntries(CHECKS.map(([k]) => [k, null])) }));
 onSubmit('f-roadmap', (d) => S.roadmap.push({ id: newId(), pillar: d.pillar, title: d.title, status: 'todo', public: !!d.public }));
 onSubmit('f-logs', (d) => S.logs.push({ id: newId(), date: d.date, pillar: d.pillar, text: d.text, public: !!d.public }));
 onSubmit('f-batches', (d) => S.batches.push({ id: newId(), setDate: d.setDate, breed: d.breed, eggsSet: +d.eggsSet, fertile: null, hatched: null, public: !!d.public }));
