@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="world.meta">Coop home — coop-universe</title>
+<link rel="preload" href="/assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/px/hen.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img class="spr" src="/assets/px/hen.svg" alt="">coop-universe</a>
+  <nav class="top-actions" data-nav></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="block">
+    <span class="eyebrow"><b data-i18n="world.eyebrow">REAL MAP · PROTOTYPE</b></span>
+    <h1 class="twin-title" data-i18n="world.title">Where does your coop live?</h1>
+    <p class="lead" data-i18n="world.lead"></p>
+    <div class="world-pick">
+      <div class="seg" role="tablist" id="region-tabs"></div>
+      <label><span data-i18n="world.area"></span> <select id="area"></select></label>
+    </div>
+    <div id="world-map" class="world-map"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec-title"><img class="spr" src="/assets/px/sun.svg" alt=""><span id="here-title"></span></h2>
+    <div class="grid" id="here"></div>
+    <p class="muted" id="breed"></p>
+  </section>
+
+  <section class="block">
+    <h2 class="sec-title"><img class="spr" src="/assets/px/egg.svg" alt=""><span data-i18n="world.year"></span></h2>
+    <div class="card"><div class="year-bars" id="year"></div><p class="muted small" data-i18n="world.layFoot"></p></div>
+    <p class="muted" data-i18n="world.exchange"></p>
+  </section>
+
+  <footer data-foot></footer>
+</main>
+<script src="/assets/vendor/leaflet/leaflet.js"></script>
+<script src="/assets/world.js" type="module"></script>
+</body>
+</html>

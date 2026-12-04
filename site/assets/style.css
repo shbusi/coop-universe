@@ -418,3 +418,15 @@ ul.bars li > .grow { white-space: nowrap; }
 .legal { max-width: 760px; } .legal h2 { margin-top: 24px; } .legal p, .legal li { line-height: 1.7; }
 /* 갈무리에 없는 간체자: 중국어는 시스템 중문 글꼴로 */
 html:lang(zh-Hans) body, html:lang(zh-Hans) select, html:lang(zh-Hans) button { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; }
+/* 지역 지도 */
+.world-pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+.seg { display: inline-flex; gap: 8px; }
+.seg button { background: var(--card); color: var(--fg); }
+.seg button.on { background: var(--accent); color: #fff; }
+.world-map { height: 420px; border: 4px solid var(--ink, #2b2231); }
+.year-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; min-height: 150px; }
+.ybar { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
+.ybar i { display: block; width: 70%; background: var(--accent); }
+.ybar.now i { outline: 3px solid var(--ink, #2b2231); }
+.ybar .ym { color: var(--muted-fg); }
+@media (max-width: 720px) { .world-map { height: 300px; } .ybar .yv { display: none; } }

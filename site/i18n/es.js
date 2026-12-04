@@ -1,7 +1,7 @@
 const D = { 블랙: 'negro', 블루: 'azul', 스플래시: 'splash', 라벤더: 'lavanda' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Inicio', lab: 'Laboratorio de cría', twin: 'Granja gemela', support: 'Apóyanos', language: 'Idioma' },
+  nav: { home: 'Inicio', world: 'Mi gallinero', lab: 'Laboratorio de cría', twin: 'Granja gemela', support: 'Apóyanos', language: 'Idioma' },
   footer: { terms: 'Términos', privacy: 'Privacidad', blueprint: 'Plan del proyecto (coreano)', font: 'Fuente: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — crea un linaje vivo, en comunidad', homeDesc: 'Un juego comunitario de cría basado en la genética real de las gallinas.',
@@ -20,7 +20,7 @@ export default {
     s5t: 'Exhibe y comparte', s5d: 'Lleva tus mejores aves a la exposición. Comparte huevos con otros gallineros.',
     realTitle: 'Lo que lo hace real',
     r1t: 'Genética real', r1d: '14 genes y probabilidades exactas, con las mismas reglas que usan los criadores.',
-    r2t: 'Un mundo real', r2d: 'Próximamente: tu gallinero en un mapa real, donde el clima y la duración del día influyen en la puesta.',
+    r2t: 'Un mundo real', r2d: 'Elige un lugar real para tu gallinero. Su luz del día y su clima reales influyen en la puesta.',
     r3t: 'Aves reales', r3d: 'Un gemelo digital de una parvada real, con registros de nacimiento a prueba de alteraciones.',
     nowTitle: 'Dónde estamos',
     now: 'Ya disponible: el Laboratorio de cría y la Granja gemela. Siguiente: un gallinero comunitario con votación e incubación de 21 días.',
@@ -124,5 +124,19 @@ export default {
     error: 'El pago no se completó: {msg}',
     cancel: 'Pago cancelado.',
     agree: 'Al pagar aceptas los Términos y la Política de privacidad.',
+  },
+  world: {
+    meta: 'Mi gallinero — coop-universe', eyebrow: 'MAPA REAL · PROTOTIPO', title: '¿Dónde vive tu gallinero?',
+    lead: 'Elige dónde vive tu gallinero comunitario. La luz del día y el clima reales de ese lugar influirán en la puesta. Nunca pedimos tu ubicación: tú la eliges y la elección se queda en tu navegador.',
+    us: 'Estados Unidos', kr: 'Corea', area: 'Región', pick: 'Elige…', pickFirst: 'Elige una región en el mapa o en la lista.',
+    today: 'Hoy', daylight: 'Luz del día', sunrise: 'Amanecer', sunset: 'Atardecer', hm: '{h} h {m} min',
+    polar: { day: 'El sol no se pone', night: 'El sol no sale' },
+    weather: 'Clima ahora', laying: 'Previsión de puesta', layText: 'de la puesta máxima (estimación del juego)', layLight: 'luz {p}', layTemp: 'temperatura {p}',
+    layFoot: 'Horas de luz el día 15 de cada mes; las barras más oscuras indican mejor puesta. Supuesto del juego: las gallinas ponen más con 14 horas de luz o más; los días cortos, el calor y el frío intenso reducen la puesta.',
+    year: 'Luz del día a lo largo del año', breed: 'Raza local: {b}', exchange: 'Los huevos solo se pueden compartir dentro del mismo país, y el viaje tarda más cuanto mayor es la distancia.',
+    humidity: 'humedad {n}%', precip: 'probabilidad de lluvia {n}%',
+    src: { nws: 'Fuente: Servicio Meteorológico Nacional de EE. UU.', kma: 'Fuente: Administración Meteorológica de Corea' },
+    wxErr: 'El clima no está disponible ahora ({code}).', wxNotReady: 'El clima de Corea aún no está conectado.',
+    pty: { 0: 'Sin precipitación', 1: 'Lluvia', 2: 'Lluvia y nieve', 3: 'Nieve', 5: 'Llovizna', 6: 'Llovizna y copos de nieve', 7: 'Copos de nieve' },
   },
 };

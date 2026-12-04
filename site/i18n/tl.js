@@ -1,7 +1,7 @@
 const D = { 블랙: 'itim', 블루: 'asul', 스플래시: 'splash', 라벤더: 'lavender' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Home', lab: 'Breeding Lab', twin: 'Twin Farm', support: 'Suportahan kami', language: 'Wika' },
+  nav: { home: 'Home', world: 'Tahanan ng kulungan', lab: 'Breeding Lab', twin: 'Twin Farm', support: 'Suportahan kami', language: 'Wika' },
   footer: { terms: 'Mga Tuntunin', privacy: 'Privacy', blueprint: 'Blueprint ng proyekto (Korean)', font: 'Font: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — magpalahi ng buhay na lahi, nang sama-sama', homeDesc: 'Isang community breeding game na batay sa tunay na genetics ng manok.',
@@ -20,7 +20,7 @@ export default {
     s5t: 'Ipakita at ibahagi', s5d: 'Dalhin ang pinakamahusay mong manok sa show. Magbahagi ng itlog sa ibang kulungan.',
     realTitle: 'Bakit ito totoo',
     r1t: 'Tunay na genetics', r1d: '14 na gene at eksaktong tsansa, gamit ang parehong patakaran ng mga breeder.',
-    r2t: 'Tunay na mundo', r2d: 'Susunod: nasa totoong mapa ang inyong kulungan, at ang totoong panahon at haba ng araw ay nakaaapekto sa pangingitlog.',
+    r2t: 'Tunay na mundo', r2d: 'Pumili ng totoong lugar para sa kulungan. Ang totoong liwanag at panahon doon ang huhubog sa pangingitlog.',
     r3t: 'Tunay na manok', r3d: 'Digital twin ng totoong kawan, na may birth record na hindi mababago nang lihim.',
     nowTitle: 'Nasaan na kami',
     now: 'Malalaro na ngayon: ang Breeding Lab at Twin Farm. Susunod: isang community coop na may botohan at 21-araw na pagpisa.',
@@ -124,5 +124,19 @@ export default {
     error: 'Hindi natuloy ang bayad: {msg}',
     cancel: 'Kinansela ang bayad.',
     agree: 'Sa pagbabayad, sumasang-ayon ka sa Mga Tuntunin at Privacy Policy.',
+  },
+  world: {
+    meta: 'Tahanan ng kulungan — coop-universe', eyebrow: 'TOTOONG MAPA · PROTOTYPE', title: 'Saan nakatira ang inyong kulungan?',
+    lead: 'Piliin kung saan nakatira ang inyong community coop. Ang totoong liwanag ng araw at panahon doon ang huhubog sa pangingitlog. Hindi namin hinihingi ang lokasyon mo — ikaw ang pipili, at nananatili ito sa browser mo.',
+    us: 'Estados Unidos', kr: 'Korea', area: 'Rehiyon', pick: 'Pumili…', pickFirst: 'Pumili ng rehiyon sa mapa o sa listahan.',
+    today: 'Ngayon', daylight: 'Liwanag ng araw', sunrise: 'Pagsikat', sunset: 'Paglubog', hm: '{h} oras {m} min',
+    polar: { day: 'Hindi lumulubog ang araw', night: 'Hindi sumisikat ang araw' },
+    weather: 'Panahon ngayon', laying: 'Tantiya ng pangingitlog', layText: 'ng pinakamataas na pangingitlog (tantiya ng laro)', layLight: 'liwanag {p}', layTemp: 'temperatura {p}',
+    layFoot: 'Oras ng liwanag tuwing ika-15 ng bawat buwan; mas madilim na bar, mas mahusay ang pangingitlog. Palagay ng laro: pinakamaraming itlog sa 14+ oras ng liwanag; bumababa ito sa maiikling araw, matinding init at matinding lamig.',
+    year: 'Liwanag sa buong taon', breed: 'Lokal na lahi: {b}', exchange: 'Maibabahagi lang ang itlog sa loob ng iisang bansa, at humahaba ang biyahe ayon sa layo.',
+    humidity: 'halumigmig {n}%', precip: 'tsansa ng ulan {n}%',
+    src: { nws: 'Pinagmulan: US National Weather Service', kma: 'Pinagmulan: Korea Meteorological Administration' },
+    wxErr: 'Hindi makuha ang panahon ngayon ({code}).', wxNotReady: 'Hindi pa nakakonekta ang panahon sa Korea.',
+    pty: { 0: 'Walang ulan', 1: 'Ulan', 2: 'Ulan at niyebe', 3: 'Niyebe', 5: 'Ambon', 6: 'Ambon at kaunting niyebe', 7: 'Kaunting niyebe' },
   },
 };

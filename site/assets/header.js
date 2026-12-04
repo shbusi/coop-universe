@@ -12,7 +12,7 @@ export async function boot(active) {
       if (active === key) a.setAttribute('aria-current', 'page');
       return a;
     };
-    nav.replaceChildren(link('/lab', 'lab', 'btn outline sm hide-sm'), link('/twin', 'twin', 'btn outline sm hide-sm'),
+    nav.replaceChildren(link('/world', 'world', 'btn outline sm hide-sm'), link('/lab', 'lab', 'btn outline sm hide-sm'), link('/twin', 'twin', 'btn outline sm hide-sm'),
       link('/support', 'support', 'btn sm'), el('span', { 'data-lang-switch': '' }));
   }
   const foot = document.querySelector('[data-foot]');

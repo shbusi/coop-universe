@@ -1,7 +1,7 @@
 const D = { 블랙: 'black', 블루: 'blue', 스플래시: 'splash', 라벤더: 'lavender' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Home', lab: 'Breeding Lab', twin: 'Twin Farm', support: 'Back us', language: 'Language' },
+  nav: { home: 'Home', world: 'Coop home', lab: 'Breeding Lab', twin: 'Twin Farm', support: 'Back us', language: 'Language' },
   footer: { terms: 'Terms', privacy: 'Privacy', blueprint: 'Project blueprint (Korean)', font: 'Font: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — breed a living lineage, together',
@@ -22,7 +22,7 @@ export default {
     s5t: 'Show and share', s5d: 'Bring your best birds to the show. Share eggs with other coops.',
     realTitle: 'What makes it real',
     r1t: 'Real genetics', r1d: '14 genes and exact odds, following the same rules breeders use.',
-    r2t: 'A real world', r2d: 'Coming next: your coop sits on a real map, and real weather and day length shape laying.',
+    r2t: 'A real world', r2d: 'Pick a real place for your coop. Real daylight and weather there shape laying — Korea on VWorld and KMA, the US on OpenStreetMap and the National Weather Service.',
     r3t: 'Real birds', r3d: 'A digital twin of a real flock, with tamper-evident birth records.',
     nowTitle: 'Where we are',
     now: 'Playable today: the Breeding Lab and the Twin Farm. Next: one shared community coop with voting and a 21-day hatch.',
@@ -130,5 +130,19 @@ export default {
     error: 'The payment did not go through: {msg}',
     cancel: 'Payment cancelled.',
     agree: 'By paying you agree to the Terms and Privacy Policy.',
+  },
+  world: {
+    meta: 'Coop home — coop-universe', eyebrow: 'REAL MAP · PROTOTYPE', title: 'Where does your coop live?',
+    lead: 'Pick where your community coop lives. Its real daylight and weather will shape laying. We never ask for your location — you choose it, and the choice stays in your browser.',
+    us: 'United States', kr: 'Korea', area: 'Region', pick: 'Choose…', pickFirst: 'Choose a region on the map or in the list.',
+    today: 'Today', daylight: 'Daylight', sunrise: 'Sunrise', sunset: 'Sunset', hm: '{h} h {m} min',
+    polar: { day: 'The sun does not set', night: 'The sun does not rise' },
+    weather: 'Weather now', laying: 'Laying outlook', layText: 'of peak laying (game estimate)', layLight: 'light {p}', layTemp: 'temperature {p}',
+    layFoot: 'Daylight hours on the 15th of each month; darker bars mean better laying. Game assumption: hens lay most with 14+ hours of light, and short days, heat and hard cold lower laying.',
+    year: 'Daylight through the year', breed: 'Local breed: {b}', exchange: 'Eggs can be shared only within the same country, and travel time grows with distance.',
+    humidity: 'humidity {n}%', precip: 'rain chance {n}%',
+    src: { nws: 'Source: US National Weather Service', kma: 'Source: Korea Meteorological Administration' },
+    wxErr: 'Weather is unavailable right now ({code}).', wxNotReady: 'Korean weather is not connected yet.',
+    pty: { 0: 'No precipitation', 1: 'Rain', 2: 'Rain and snow', 3: 'Snow', 5: 'Drizzle', 6: 'Drizzle and snow flurries', 7: 'Snow flurries' },
   },
 };

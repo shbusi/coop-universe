@@ -1,7 +1,7 @@
 const D = { 블랙: 'đen', 블루: 'xanh lam', 스플래시: 'splash', 라벤더: 'oải hương' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export default {
-  nav: { home: 'Trang chủ', lab: 'Phòng lai tạo', twin: 'Trang trại song sinh', support: 'Ủng hộ', language: 'Ngôn ngữ' },
+  nav: { home: 'Trang chủ', world: 'Nơi đặt chuồng', lab: 'Phòng lai tạo', twin: 'Trang trại song sinh', support: 'Ủng hộ', language: 'Ngôn ngữ' },
   footer: { terms: 'Điều khoản', privacy: 'Quyền riêng tư', blueprint: 'Bản kế hoạch dự án (tiếng Hàn)', font: 'Phông chữ: Galmuri (OFL)' },
   meta: {
     home: 'coop-universe — cùng nhau gây dựng một dòng giống sống', homeDesc: 'Trò chơi lai tạo cộng đồng dựa trên di truyền học thật của gà.',
@@ -20,7 +20,7 @@ export default {
     s5t: 'Trình diễn và chia sẻ', s5d: 'Mang những chú gà đẹp nhất đến hội thi. Chia sẻ trứng với các chuồng khác.',
     realTitle: 'Điều làm nó trở nên thật',
     r1t: 'Di truyền thật', r1d: '14 gen và xác suất chính xác, theo đúng quy tắc mà người nuôi gà giống sử dụng.',
-    r2t: 'Thế giới thật', r2d: 'Sắp ra mắt: chuồng của bạn nằm trên bản đồ thật, thời tiết và độ dài ngày thật ảnh hưởng đến việc đẻ trứng.',
+    r2t: 'Thế giới thật', r2d: 'Chọn một nơi thật cho chuồng gà. Độ dài ngày và thời tiết thật ở đó ảnh hưởng đến việc đẻ trứng.',
     r3t: 'Gà thật', r3d: 'Bản sao số của một đàn gà thật, với hồ sơ khai sinh chống chỉnh sửa.',
     nowTitle: 'Chúng tôi đang ở đâu',
     now: 'Chơi được ngay: Phòng lai tạo và Trang trại song sinh. Tiếp theo: một chuồng cộng đồng có bỏ phiếu và ấp trứng 21 ngày.',
@@ -124,5 +124,19 @@ export default {
     error: 'Thanh toán chưa thành công: {msg}',
     cancel: 'Đã hủy thanh toán.',
     agree: 'Khi thanh toán, bạn đồng ý với Điều khoản và Chính sách quyền riêng tư.',
+  },
+  world: {
+    meta: 'Nơi đặt chuồng — coop-universe', eyebrow: 'BẢN ĐỒ THẬT · BẢN THỬ', title: 'Chuồng gà của bạn ở đâu?',
+    lead: 'Chọn nơi đặt chuồng gà cộng đồng. Độ dài ngày và thời tiết thật ở đó sẽ ảnh hưởng đến việc đẻ trứng. Chúng tôi không bao giờ hỏi vị trí của bạn — bạn tự chọn, và lựa chọn chỉ lưu trong trình duyệt.',
+    us: 'Hoa Kỳ', kr: 'Hàn Quốc', area: 'Khu vực', pick: 'Chọn…', pickFirst: 'Chọn một khu vực trên bản đồ hoặc trong danh sách.',
+    today: 'Hôm nay', daylight: 'Độ dài ngày', sunrise: 'Mặt trời mọc', sunset: 'Mặt trời lặn', hm: '{h} giờ {m} phút',
+    polar: { day: 'Mặt trời không lặn', night: 'Mặt trời không mọc' },
+    weather: 'Thời tiết hiện tại', laying: 'Dự báo đẻ trứng', layText: 'so với mức đẻ cao nhất (ước tính của trò chơi)', layLight: 'ánh sáng {p}', layTemp: 'nhiệt độ {p}',
+    layFoot: 'Số giờ có nắng vào ngày 15 mỗi tháng; cột càng đậm thì đẻ càng tốt. Giả định của trò chơi: gà đẻ nhiều nhất khi có từ 14 giờ sáng trở lên; ngày ngắn, nắng nóng và rét đậm làm giảm đẻ.',
+    year: 'Độ dài ngày trong năm', breed: 'Giống địa phương: {b}', exchange: 'Chỉ chia sẻ trứng trong cùng một quốc gia, và thời gian vận chuyển tăng theo khoảng cách.',
+    humidity: 'độ ẩm {n}%', precip: 'khả năng mưa {n}%',
+    src: { nws: 'Nguồn: Cơ quan Khí tượng Quốc gia Hoa Kỳ', kma: 'Nguồn: Cục Khí tượng Hàn Quốc' },
+    wxErr: 'Hiện không lấy được thời tiết ({code}).', wxNotReady: 'Chưa kết nối thời tiết Hàn Quốc.',
+    pty: { 0: 'Không mưa', 1: 'Mưa', 2: 'Mưa và tuyết', 3: 'Tuyết', 5: 'Mưa phùn', 6: 'Mưa phùn và tuyết rơi nhẹ', 7: 'Tuyết rơi nhẹ' },
   },
 };
