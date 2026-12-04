@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교배 실험실 — coop-universe</title>
+<meta name="description" content="진짜 닭 유전 규칙으로 교배 결과를 미리 계산하는 실험실">
+<link rel="preload" href="/assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/px/hen.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img class="spr" src="/assets/px/hen.svg" alt="">coop-universe</a>
+  <nav class="top-actions">
+    <a class="btn outline sm hide-sm" href="/twin">트윈 농장</a>
+    <a class="btn outline sm" href="/">청사진</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="block">
+    <span class="eyebrow"><b>GENETICS LAB</b> · 프로토타입</span>
+    <h1 class="twin-title">교배 실험실</h1>
+    <p class="lead">수탉과 암탉을 고르면 새끼가 어떤 모습으로 태어날지 실제 닭 유전 규칙으로 계산합니다. 확률은 근사가 아니라 정확한 값입니다.</p>
+    <div class="lab-parents">
+      <div class="card parent" id="father"></div>
+      <div class="lab-x" aria-hidden="true">×</div>
+      <div class="card parent" id="mother"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec-title"><img class="spr" src="/assets/px/chick.svg" alt="">태어날 병아리</h2>
+    <div id="notes"></div>
+    <div class="grid" id="combos"></div>
+    <h3 class="sub-head">형질별 확률</h3>
+    <div class="grid" id="traits"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec-title"><img class="spr" src="/assets/px/egg.svg" alt="">이 모델에 대해</h2>
+    <div class="card"><ul class="items" id="loci"></ul>
+      <p class="muted" style="margin-top:8px">단순화 모델입니다. 유전자끼리는 독립적으로 유전된다고 가정했고(실제로는 일부 연관), 품종 프리셋은 대표 유전형일 뿐 실제 계통마다 다릅니다. 색 유전은 실제로 훨씬 많은 유전자가 관여합니다.</p></div>
+  </section>
+
+  <footer><span>엔진: <a href="/game/genetics.js">/game/genetics.js</a></span><a href="/">coop-universe 청사진</a></footer>
+</main>
+<script src="/assets/lab.js" type="module"></script>
+</body>
+</html>
