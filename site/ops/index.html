@@ -7,6 +7,7 @@
 <title>운영 관리 — coop-universe</title>
 <link rel="preload" href="/assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/assets/px/hen.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -44,6 +45,17 @@
       <button>후보 추가</button>
     </form>
     <p class="hint">부지 정보는 공개 페이지에 나가지 않습니다. 필수 조건에 ✕ 가 하나라도 있으면 탈락 위험으로 표시하고 순위에서 뒤로 보냅니다.</p>
+    <div class="card map-card">
+      <div class="map-tools">
+        <button type="button" class="outline btn sm" id="map-fit">후보지 전체 보기</button>
+        <button type="button" class="outline btn sm" id="map-measure">거리 재기</button>
+        <span id="measure-out" class="muted"></span>
+        <label class="pub"><input type="checkbox" id="map-rings" checked>반경 200m·500m·1km</label>
+      </div>
+      <div id="pick-banner" hidden></div>
+      <div id="site-map" role="application" aria-label="후보지 위성지도"></div>
+      <p class="muted map-help">핀을 누르면 반경 링이 그려지고, 핀을 끌어 위치를 고칠 수 있습니다. 위치가 없는 후보는 <b>평가 입력 → 지도에서 위치 찍기</b>로 지정하세요.</p>
+    </div>
     <div id="sites"></div>
     <div id="site-compare"></div>
     <details class="card" id="site-weights"><summary><b>평가 기준과 가중치</b> <span class="muted">— 0이면 계산에서 뺍니다</span></summary><div id="weights"></div></details>
@@ -95,6 +107,7 @@
 
   <footer><span>공개 스위치를 켠 항목만 공개 페이지에 나타납니다. 월간 평가는 항상 비공개입니다.</span></footer>
 </main>
+<script src="/assets/vendor/leaflet/leaflet.js"></script>
 <script src="/ops/ops.js" type="module"></script>
 </body>
 </html>

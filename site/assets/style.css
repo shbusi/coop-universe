@@ -258,3 +258,37 @@ table.cmp td.best { background: color-mix(in srgb, var(--ok) 22%, transparent); 
 table.cmp td.bad { color: var(--danger); font-weight: 700; }
 table.cmp tbody tr:last-child th, table.cmp tbody tr:last-child td { font-size: 24px; font-weight: 700; border-bottom: 0; color: var(--fg); }
 #site-weights { margin-top: 24px; }
+
+/* 위성지도 */
+.map-card { padding: 12px; margin-bottom: 24px; }
+.map-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.map-tools .pub { margin-left: auto; }
+#site-map { height: 440px; background: #262b44; margin: var(--px);
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink); }
+#site-map.picking, #site-map.picking .leaflet-interactive { cursor: crosshair; }
+#pick-banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: var(--accent); color: #fff; padding: 6px 12px; margin: var(--px) var(--px) 8px; }
+#pick-banner[hidden] { display: none; }
+.map-help { margin: 8px 4px 0; }
+.leaflet-container { font: 12px/1.5 Galmuri11, sans-serif; }
+.leaflet-bar, .leaflet-control-layers { border: 0 !important; border-radius: 0 !important;
+  box-shadow: 0 -3px 0 0 #3a2a3a, 0 3px 0 0 #3a2a3a, -3px 0 0 0 #3a2a3a, 3px 0 0 0 #3a2a3a !important; }
+.leaflet-bar a { border-radius: 0 !important; color: #3a2a3a; }
+.leaflet-popup-content-wrapper, .leaflet-tooltip { border-radius: 0; font: inherit; color: #3a2a3a; }
+.map-pop b { font-size: 12px; }
+.links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.links a { color: var(--accent); font-weight: 700; }
+.map-pop .links a { color: #c25a00; }
+.pin { position: absolute; left: 0; bottom: 8px; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 26px;
+  padding: 0 4px; background: #f77622; color: #fff; font: 700 12px Galmuri11, sans-serif; white-space: nowrap;
+  box-shadow: 0 -3px 0 0 #3a2a3a, 0 3px 0 0 #3a2a3a, -3px 0 0 0 #3a2a3a, 3px 0 0 0 #3a2a3a; }
+.pin::after { content: ""; position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%);
+  border: 6px solid transparent; border-top: 6px solid #3a2a3a; }
+.pin.st-visited { background: #5b6ee1; } .pin.st-shortlist { background: #3e8948; }
+.pin.st-chosen { background: #feae34; color: #3a2a3a; } .pin.st-dropped { background: #8b9bb4; }
+.pin.fail { background: #e43b44; }
+.pin.sel { outline: 3px solid #fee761; outline-offset: 3px; }
+.ring-label { display: block; text-align: center; font: 700 12px Galmuri11, sans-serif; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; white-space: nowrap; }
+.site-loc { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.site-loc .field { flex: 1 1 260px; }
+@media (max-width: 640px) { #site-map { height: 360px; } .map-tools .pub { margin-left: 0; } }
